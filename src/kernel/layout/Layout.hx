@@ -109,13 +109,6 @@ class Layout {
 
 	// ── sizing ────────────────────────────────────────────────────────────
 
-	static inline final BUTTON_PAD_X = 12.0;
-	static inline final BUTTON_HEIGHT = 32.0;
-	static inline final BUTTON_TEXT_SIZE = 14.0;
-	static inline final BUTTON_TEXT_WEIGHT = 500;
-	static inline final INPUT_WIDTH = 160.0;
-	static inline final INPUT_HEIGHT = 32.0;
-
 	/** The node's own size: content, overridden by `sizing`, then clamped. **/
 	static function size(n:Node, m:Measurer):TextSize {
 		final c = contentSize(n, m);
@@ -144,10 +137,10 @@ class Layout {
 				{w: 0, h: size * 1.2};
 
 			case Button(_, label, _, _):
-				{w: m.measure(label, BUTTON_TEXT_SIZE, BUTTON_TEXT_WEIGHT).w + 2 * BUTTON_PAD_X, h: BUTTON_HEIGHT};
+				{w: m.measure(label, Chrome.BUTTON_TEXT_SIZE, Chrome.BUTTON_TEXT_WEIGHT).w + 2 * Chrome.BUTTON_PAD_X, h: Chrome.BUTTON_HEIGHT};
 
 			case Input(_, _, _, _):
-				{w: INPUT_WIDTH, h: INPUT_HEIGHT};
+				{w: Chrome.INPUT_WIDTH, h: Chrome.INPUT_HEIGHT};
 
 			case Rect(_, _, _), Each(_, _, _):
 				{w: 0, h: 0};

@@ -23,8 +23,21 @@ suite() {
 	./bin/cpp/TestMain
 }
 
+# The browser is a smoke test and nothing more: the command buffer is already
+# proven on three targets above. This only shows that it reaches the GPU.
+smoke() {
+	echo "== $m: web build =="
+	haxe build/web.hxml
+	echo "== $m: browser smoke =="
+	node scripts/smoke.mjs
+}
+
 case "$m" in
 	m0 | m1 | m2 | m4 | m5) suite ;;
+	m3)
+		suite
+		smoke
+		;;
 	*)
 		echo "unknown milestone: $m" >&2
 		exit 1

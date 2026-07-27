@@ -1,2 +1,5 @@
 bin/
 .DS_Store
+web/app.js
+web/app.js.map
+node_modules/

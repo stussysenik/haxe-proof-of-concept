@@ -78,10 +78,14 @@ Hard rules (the paradigms, enforced from day one):
 | M4 CRUD + interaction | landed (before M3, see note) | `verify.sh m4` |
 | M5 morph | landed | `verify.sh m5` |
 | demo ladder: todo app | landed as a fixture, zero kernel changes | `verify.sh m5` |
-| M3 renderer | **next** — specced and ready in `openspec/changes/m3-webgl-viewport/` | — |
-| M6 native proof | folded into every gate already (hxcpp runs the full suite) | `verify.sh m5` |
+| M3 renderer | landed — WebGL2 SDF viewport, real MSDF text | `verify.sh m3` |
+| M6 native proof | folded into every gate already (hxcpp runs the full suite) | `verify.sh m3` |
 
-`./scripts/verify.sh m5` — 449 asserts, green on interp, node JS and hxcpp.
+`./scripts/verify.sh m3` — 763 asserts, green on interp, node JS and hxcpp, plus
+one browser smoke that reads the drawing buffer back.
+
+**Every milestone is landed.** What is left is the product, not the thesis: the
+demo ladder (instagram, twitter) as fixtures, and the author-time canvas.
 
 ## Milestones (each gated by `scripts/verify.sh mN` — exit 0 or it isn't done)
 

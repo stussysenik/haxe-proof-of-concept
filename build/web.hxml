@@ -1,0 +1,8 @@
+# The web app entry — the only build that touches DOM/WebGL.
+-cp src
+-main platform.web.Viewport
+-js web/app.js
+
+# The app and its font are compiled in; the page fetches only the atlas texture.
+--resource fixtures/ledger.ir.json@ledger
+--resource web/atlas/inter.json@atlas-inter

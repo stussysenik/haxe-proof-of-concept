@@ -67,3 +67,27 @@ architectural choice. Newest last.
   field of the item at the intent's index. Found by authoring the todo app: toggling
   a per-item flag was not expressible. Recorded here as a protocol growth, which is
   the only legal response to a capability gap — never an app special-case.
+- 2026-07-28 — **The IR carries no chrome for interactive leaves.** A `Button`/`Input`
+  has no `style`, so their fill, radius and border are the *renderer's* taste
+  (`platform.web.Scene`), not the protocol's. What both sides must agree on is
+  only the metrics — those moved to `kernel.layout.Chrome` so the solver reserves
+  exactly the space the renderer paints and hit boxes keep matching pixels.
+- 2026-07-28 — One draw path, forever: an instanced unit quad with a per-instance
+  `kind`. A rounded box and a glyph are the same quad through different branches of
+  one fragment shader. A new primitive is a new `kind`, never a second draw call.
+- 2026-07-28 — A frame whose `PBox` has neither fill nor border emits no instance.
+  Containers are mostly invisible and drawing them would be thousands of no-op quads.
+- 2026-07-28 — `Scene` (resolved frames → instance buffer) is pure and lives under
+  `platform/web/` without importing DOM or GL, so the interesting half of the
+  renderer is unit-tested on interp, node and hxcpp. The browser only ever has to
+  prove the buffer reaches the GPU.
+- 2026-07-28 — The font atlas is committed as the generator's BMFont JSON verbatim;
+  normalisation to **em** lives in `BmfAtlas` and is pinned by golden metrics. A
+  re-bake therefore fails a test instead of silently shifting every glyph.
+- 2026-07-28 — `preserveDrawingBuffer` is forced by the smoke harness, never by the
+  app: the browser check reads real pixels back without the renderer carrying a
+  test-only flag into production.
+- 2026-07-28 — **Known protocol gaps surfaced by M3, left open on purpose.** Text is
+  single-line, left-aligned from the box origin (there is no alignment field in the
+  IR); overflow is still visible, so there is no clipping or scrolling. Both are
+  protocol decisions, and neither is a renderer workaround.

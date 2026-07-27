@@ -12,7 +12,9 @@ class TestMain {
 			new input.HitTestTest(),
 			new AppTest(),
 			new morph.MorphTest(),
-			new TodoAppTest()
+			new TodoAppTest(),
+			new platform.SceneTest(),
+			new platform.AtlasTest()
 		]);
 	}
 }
