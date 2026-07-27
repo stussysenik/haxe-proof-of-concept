@@ -27,4 +27,7 @@ typedef ResolvedFrame = {
 	final h:Float;
 	final z:Int;
 	final paint:Paint;
+
+	/** 1 from the solver; only a morph's enter/exit ever changes it. **/
+	final opacity:Float;
 }

@@ -104,7 +104,7 @@ class Layout {
 	}
 
 	static inline function emit(out:Array<ResolvedFrame>, id:String, x:Float, y:Float, w:Float, h:Float, paint:Paint):Void {
-		out.push({id: id, x: x, y: y, w: w, h: h, z: out.length, paint: paint});
+		out.push({id: id, x: x, y: y, w: w, h: h, z: out.length, paint: paint, opacity: 1});
 	}
 
 	// ── sizing ────────────────────────────────────────────────────────────

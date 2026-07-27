@@ -8,7 +8,7 @@ import utest.Test;
 
 class HitTestTest extends Test {
 	static function f(id:String, x:Float, y:Float, w:Float, h:Float, z:Int, paint:Paint):ResolvedFrame {
-		return {id: id, x: x, y: y, w: w, h: h, z: z, paint: paint};
+		return {id: id, x: x, y: y, w: w, h: h, z: z, paint: paint, opacity: 1};
 	}
 
 	static final SCENE:Array<ResolvedFrame> = [

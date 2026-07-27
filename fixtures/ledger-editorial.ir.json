@@ -1,0 +1,153 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "dir": "column",
+    "gap": 28,
+    "padding": 56,
+    "style": { "fill": "#FAF8F4" },
+    "children": [
+      {
+        "type": "frame",
+        "id": "header",
+        "dir": "column",
+        "gap": 4,
+        "padding": { "bottom": 16 },
+        "children": [
+          {
+            "type": "text",
+            "id": "header.title",
+            "content": "Ledger",
+            "size": 56,
+            "weight": 300,
+            "color": "#1A1A1A"
+          },
+          {
+            "type": "frame",
+            "id": "header.spacer",
+            "dir": "row",
+            "sizing": { "height": 8 },
+            "children": []
+          },
+          {
+            "type": "text",
+            "id": "header.total",
+            "content": { "$bind": "total" },
+            "size": 20,
+            "weight": 400,
+            "color": "#8A7F6A"
+          }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "form",
+        "dir": "column",
+        "gap": 10,
+        "padding": 0,
+        "children": [
+          {
+            "type": "input",
+            "id": "form.title",
+            "bind": "draft.title",
+            "placeholder": "Title",
+            "sizing": { "flexGrow": 0, "height": 44 }
+          },
+          {
+            "type": "input",
+            "id": "form.amount",
+            "bind": "draft.amount",
+            "placeholder": "Amount",
+            "sizing": { "flexGrow": 0, "height": 44 }
+          },
+          {
+            "type": "button",
+            "id": "form.add",
+            "label": "Add",
+            "action": { "intent": "append", "target": "records", "from": "draft" },
+            "sizing": { "width": 120, "height": 44 }
+          }
+        ]
+      },
+      {
+        "type": "each",
+        "id": "rows",
+        "bind": "records",
+        "template": {
+          "type": "frame",
+          "id": "row",
+          "dir": "column",
+          "gap": 6,
+          "padding": { "top": 18, "right": 0, "bottom": 18, "left": 0 },
+          "style": { "fill": "#F2EDE4", "cornerRadius": 2 },
+          "children": [
+            {
+              "type": "text",
+              "id": "row.title",
+              "content": { "$bind": "item.title" },
+              "size": 26,
+              "weight": 400,
+              "color": "#1A1A1A"
+            },
+            {
+              "type": "frame",
+              "id": "row.spacer",
+              "dir": "row",
+              "sizing": { "height": 2 },
+              "children": []
+            },
+            {
+              "type": "text",
+              "id": "row.tag",
+              "content": { "$bind": "item.tag" },
+              "size": 13,
+              "weight": 500,
+              "color": "#A79B84"
+            },
+            {
+              "type": "text",
+              "id": "row.amount",
+              "content": { "$bind": "item.amount" },
+              "size": 18,
+              "weight": 400,
+              "color": "#4A4436"
+            },
+            {
+              "type": "button",
+              "id": "row.edit",
+              "label": "Edit",
+              "action": { "intent": "loadAt", "target": "records", "into": "draft" },
+              "sizing": { "width": 96, "height": 34 }
+            },
+            {
+              "type": "button",
+              "id": "row.save",
+              "label": "Save",
+              "action": { "intent": "replaceAt", "target": "records", "from": "draft" },
+              "sizing": { "width": 96, "height": 34 }
+            },
+            {
+              "type": "button",
+              "id": "row.delete",
+              "label": "Delete",
+              "action": { "intent": "removeAt", "target": "records" },
+              "sizing": { "width": 96, "height": 34 }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derived": [
+    { "key": "total", "op": "sum", "of": "records", "field": "amount" },
+    { "key": "count", "op": "count", "of": "records" }
+  ],
+  "state": {
+    "draft": { "title": "", "amount": "", "tag": "" },
+    "records": [
+      { "id": "r1", "title": "Coffee beans", "amount": "18.00", "tag": "supplies" },
+      { "id": "r2", "title": "Domain renewal", "amount": "12.00", "tag": "infra" }
+    ]
+  }
+}

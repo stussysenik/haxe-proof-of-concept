@@ -56,3 +56,10 @@ architectural choice. Newest last.
   and unblocks the demo ladder, the morph, and the author-time canvas; M3 is the
   only browser-dependent milestone and nothing depends on it. `ResolvedFrame` was
   already the renderer's entire input, so the deferral costs no rework.
+- 2026-07-28 — `ResolvedFrame` gains `opacity` (always `1` from the solver). Morph
+  enter/exit needs a channel; faking it with geometry would be dishonest.
+- 2026-07-28 — Morph pairs frames by instance id: present in both → interpolate
+  box, corner radius and colour; source-only → fade out beneath; target-only →
+  fade in. Text and actions snap to the target. Endpoints are the inputs exactly.
+- 2026-07-28 — One settle curve (`Ease.spring`, critically damped, normalised so
+  the endpoints are exact). Animation *driving* stays the viewport's job.

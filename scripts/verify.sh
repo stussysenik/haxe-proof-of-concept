@@ -24,7 +24,7 @@ suite() {
 }
 
 case "$m" in
-	m0 | m1 | m2 | m4) suite ;;
+	m0 | m1 | m2 | m4 | m5) suite ;;
 	*)
 		echo "unknown milestone: $m" >&2
 		exit 1

@@ -10,7 +10,8 @@ class TestMain {
 			new layout.LedgerLayoutTest(),
 			new state.OpsTest(),
 			new input.HitTestTest(),
-			new AppTest()
+			new AppTest(),
+			new morph.MorphTest()
 		]);
 	}
 }
