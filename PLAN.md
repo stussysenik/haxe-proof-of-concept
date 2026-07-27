@@ -1,0 +1,155 @@
+# Sovereign UI Kernel — Haxe Proof of Concept
+
+## What this repo is
+
+A Haxe-only proof of concept of the **Matrix Canvas Kernel**: a data-driven visual
+presentation layer that ingests a stream of pure layout/constraint tokens (JSON IR)
+and draws real, interactive UI (buttons, text, inputs, lists) straight to the GPU
+via SDF shaders — no DOM diffing, no widget framework, no per-platform UI code.
+
+The thesis this PoC must prove, in order of risk:
+
+1. **The protocol works** — a minimal geometric IR can express real app UI
+   (CRUD screens, forms, lists), not just rectangles.
+2. **Layout is pure math** — IR → resolved geometry is a pure, immutable,
+   unit-testable function. `UI = f(state)` with no hidden state anywhere.
+3. **One Haxe core, many targets** — the identical core compiles to JS (WebGL2
+   renderer) and to C++ via hxcpp (headless at first), validating the
+   cross-compilation wedge without writing a Metal renderer yet.
+4. **Morphing falls out for free** — because layouts are just resolved geometry,
+   interpolating between two layouts is interpolation of numbers (Demo B in miniature).
+
+## Relationship to `~/Desktop/ir-experiment` (decision)
+
+**Keep them separate. Do not move ir-experiment here.**
+
+- `ir-experiment` is a working Nim system with its own verify pipeline, LLM gen
+  loop, native shell, and devtools. Migrating it into a Haxe repo throws away a
+  functioning asset to satisfy folder aesthetics — pure liability.
+- The two repos share the **protocol**, not the code. The IR concept (screens,
+  layout, state, actions) is the durable artifact; the runtime language is an
+  implementation detail we are explicitly A/B-testing (Nim interpreter + DOM vs
+  Haxe compiler + GPU canvas).
+- Concretely: this repo may **copy fixtures and schema ideas** from
+  `ir-experiment/schema/` + `ir-experiment/fixtures/` as a starting point, then
+  diverge toward a geometry-first IR (constraint tokens, not DOM-ish nodes).
+- If the Haxe kernel wins, the shared IR is the bridge: ir-experiment's gen loop
+  (LLM → IR) could stream straight into this kernel later. That's Tier 3 of the
+  pitch, and it needs zero coupling today.
+
+## Architecture (three tiers, PoC scope)
+
+```
+[ App logic / test harness / (later: LLM stream) ]
+        │  JSON constraint tokens (Tier 1: the Protocol)
+        ▼
+┌───────────────────────────────────────────────┐
+│  Haxe core (Tier 2)                           │
+│  ir/      typed immutable IR + parse/validate │
+│  layout/  pure solver: IR → ResolvedFrame[]   │
+│  state/   immutable store + reducers (CRUD)   │
+│  scene/   ResolvedFrame[] → draw commands     │
+└───────────────┬───────────────────────────────┘
+                │ flat command buffer (rects, glyphs, clips)
+                ▼
+   Tier 3 viewports:
+   • web:    WebGL2 + SDF/MSDF shaders (the PoC renderer)
+   • native: hxcpp headless build (layout tests only, proves the compile path)
+```
+
+Hard rules (the paradigms, enforced from day one):
+
+- **Data-oriented, immutable.** IR, app state, and resolved layout are plain
+  immutable data. Every frame: `render(layout(ir(state)))`. No object retains
+  state between frames except caches keyed by value.
+- **Core is renderer-blind.** `ir/`, `layout/`, `state/`, `scene/` import nothing
+  platform-specific — they must compile on the interp, JS, and hxcpp targets
+  unchanged. Only `platform/web/` touches WebGL.
+- **Events are intents.** The renderer reports hits (`Tap(nodeId)`,
+  `TextInput(nodeId, char)`); reducers turn intents into new state. UI stays dumb.
+
+## Milestones (each gated by `scripts/verify.sh mN` — exit 0 or it isn't done)
+
+### M0 — Scaffold (½ day)
+- `haxelib newrepo`-style local setup: `build/interp.hxml`, `build/js.hxml`,
+  `build/cpp.hxml`; `utest` as the test lib.
+- `scripts/verify.sh m0`: compiles all three targets with an empty core + one
+  smoke test. CI-shaped from the first commit.
+
+### M1 — The Protocol: typed IR + validator
+- Minimal geometric IR v0: `Frame` (column/row/stack containers, gap, padding,
+  aspect-ratio, min/max, flex-grow), `Rect` (fill, corner radius, border),
+  `Text` (content, size, weight), `Button`/`Input` (interactive leaves with ids),
+  plus `state` bindings (`{"$bind": "todos"}` style collections) and `actions`.
+- Parser: JSON → typed enums/ADTs (Haxe enums are the whole point here —
+  impossible states unrepresentable). Validator with precise error paths.
+- Fixtures: one hand-authored CRUD app IR (see M4 scenario) + invalid docs.
+- **Verify:** unit tests — round-trip parse, every invalid fixture rejected with
+  the right error path. Runs on interp target (fastest loop).
+
+### M2 — The Solver: pure layout math
+- `solve(ir, viewport) -> Array<ResolvedFrame>` — flexbox-subset + aspect-ratio +
+  grid-matrix constraints resolved to absolute `{id, x, y, w, h, z, style}`.
+- Text measurement stubbed behind a `Measurer` interface (fixed advance-width
+  table in tests; real atlas metrics in M3) so the solver stays pure and testable.
+- **Verify:** golden-geometry unit tests (exact expected x/y/w/h for fixtures at
+  multiple viewport sizes), plus property checks: no overlap within a container,
+  children contained in parents, determinism (same input → same output).
+  This milestone is the heart of the thesis and it never needs a browser.
+
+### M3 — The Renderer: WebGL2 SDF viewport
+- One draw architecture: instanced quads, per-instance SDF params. Shaders:
+  rounded-rect SDF (fill/border/shadow), MSDF text from a **prebaked atlas**
+  (generate offline with `msdf-atlas-gen` for one good editorial font; do not
+  build a font pipeline in the PoC).
+- Scene pass: `ResolvedFrame[] → command buffer → one/few instanced draw calls`.
+- **Verify:** cheap first — command-buffer unit tests (frame N produces exactly
+  these instances). One Playwright smoke: page loads, canvas gets a non-blank
+  pixel hash, zero console errors. No hand-driven visual QA.
+
+### M4 — CRUD + interaction: the app scenario
+The demo app: **a records ledger** (title, amount, tag — deliberately "dense data
+dashboard"-shaped to match the pitch). Full CRUD:
+- **Create** — form with `Input` + `Button`, submit intent appends a record.
+- **Read** — bound collection renders as list rows; derived total in a header stat.
+- **Update** — tap a row → inline edit state; save intent replaces immutably.
+- **Delete** — swipe/button intent removes; list re-solves and re-renders.
+- Mechanism: hit-test resolved frames → intent → reducer → new state → new IR
+  instance → solve → render. Store is a single immutable value; reducers are
+  pure functions; every past state trivially keepable (undo for free — keep it).
+- **Verify:** reducer unit tests (every CRUD path, undo), hit-test unit tests
+  (point → correct node id at multiple viewports), one e2e: scripted
+  create→edit→delete via synthetic events, assert final state + command buffer.
+
+### M5 — The Morph (Demo B in miniature)
+- Two IRs for the same state (dense ledger ↔ editorial layout). Morph = pair
+  resolved frames by id, spring-interpolate x/y/w/h/radius/color per frame tick.
+  Unpaired frames fade/scale in/out. State survives (same store, new IR).
+- **Verify:** unit tests on the interpolator (endpoints exact, monotone spring
+  settle, id-pairing rules), e2e: trigger morph, assert no dropped frames' worth
+  of console errors and correct final geometry.
+
+### M6 — The native compile proof (stretch, ~1 day)
+- `build/cpp.hxml` compiles `ir/ + layout/ + state/` via hxcpp into a headless
+  binary that runs the M1/M2/M4-reducer test suites natively.
+- No Metal renderer in the PoC — the claim being validated is "identical core
+  cross-compiles to native C++", and a green native test run proves exactly that
+  for a fraction of the cost. Metal/Vulkan viewports are the *next* repo.
+- **Verify:** `scripts/verify.sh m6` runs the full suite on interp, node (JS),
+  and the cpp binary — three targets, one core, all green.
+
+## What is explicitly out of scope (resist these)
+
+- Font pipeline / arbitrary fonts (one prebaked MSDF atlas is enough).
+- Accessibility tree, IME, scrolling physics beyond basic wheel/drag offset.
+- The 500-viewport infinite canvas (Demo A) — it's a scale demo of the same
+  command-buffer architecture; build it only after M5 proves the architecture.
+- LLM generation loop — ir-experiment already has one; wire it up post-PoC.
+- Any Swift/Kotlin wrapper work.
+
+## Working agreements
+
+- Verify cheap first: interp-target unit tests are the inner loop; browser only
+  at M3+ smoke level. `scripts/verify.sh mN` is the only definition of done.
+- Diffs stay surgical; each milestone lands as small verified steps.
+- Decisions that change the IR contract get a line in `docs/DECISIONS.md`.
