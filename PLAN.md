@@ -68,6 +68,21 @@ Hard rules (the paradigms, enforced from day one):
 - **Events are intents.** The renderer reports hits (`Tap(nodeId)`,
   `TextInput(nodeId, char)`); reducers turn intents into new state. UI stays dumb.
 
+## Progress (2026-07-28)
+
+| Milestone | State | Gate |
+|---|---|---|
+| M0 scaffold | landed | `verify.sh m0` |
+| M1 protocol | landed | `verify.sh m1` |
+| M2 solver | landed | `verify.sh m2` |
+| M4 CRUD + interaction | landed (before M3, see note) | `verify.sh m4` |
+| M5 morph | landed | `verify.sh m5` |
+| demo ladder: todo app | landed as a fixture, zero kernel changes | `verify.sh m5` |
+| M3 renderer | **next** — specced and ready in `openspec/changes/m3-webgl-viewport/` | — |
+| M6 native proof | folded into every gate already (hxcpp runs the full suite) | `verify.sh m5` |
+
+`./scripts/verify.sh m5` — 449 asserts, green on interp, node JS and hxcpp.
+
 ## Milestones (each gated by `scripts/verify.sh mN` — exit 0 or it isn't done)
 
 ### M0 — Scaffold (½ day)
