@@ -1,0 +1,69 @@
+package kernel.ir;
+
+/**
+	IR v0 — the Protocol. A document is pure immutable data; the kernel never
+	special-cases any app built from it. Haxe enums make invalid trees
+	unrepresentable once parsed.
+**/
+
+/** Layout direction of a Frame container. **/
+enum Dir {
+	Row;
+	Column;
+	Stack;
+}
+
+/** Where a Text leaf gets its content. **/
+enum TextSource {
+	Lit(text:String);
+	Bind(path:String);
+}
+
+typedef EdgeInsets = {
+	final top:Float;
+	final right:Float;
+	final bottom:Float;
+	final left:Float;
+}
+
+/** Optional size constraints; a null field means unconstrained. **/
+typedef Sizing = {
+	final ?width:Float;
+	final ?height:Float;
+	final ?minWidth:Float;
+	final ?maxWidth:Float;
+	final ?minHeight:Float;
+	final ?maxHeight:Float;
+	final ?flexGrow:Float;
+	final ?aspectRatio:Float;
+}
+
+/** Visual style. Colors are 0xRRGGBB. **/
+typedef Style = {
+	final ?fill:Int;
+	final ?cornerRadius:Float;
+	final ?borderWidth:Float;
+	final ?borderColor:Int;
+}
+
+/** The action vocabulary is closed: an action only names an intent. **/
+typedef Action = {
+	final intent:String;
+}
+
+enum Node {
+	Frame(id:String, dir:Dir, gap:Float, padding:EdgeInsets, sizing:Sizing, style:Style, children:Array<Node>);
+	Rect(id:String, sizing:Sizing, style:Style);
+	Text(id:String, content:TextSource, size:Float, weight:Int, color:Int);
+	Button(id:String, label:String, action:Action, sizing:Sizing);
+	Input(id:String, bind:String, placeholder:String, sizing:Sizing);
+	/** Bound collection: instantiates `template` once per item of the bound array. **/
+	Each(id:String, bind:String, template:Node);
+}
+
+typedef Doc = {
+	final version:Int;
+	final root:Node;
+	/** Initial app state, kept as raw JSON until the store (M4) owns it. **/
+	final state:Dynamic;
+}

@@ -138,6 +138,19 @@ dashboard"-shaped to match the pitch). Full CRUD:
 - **Verify:** `scripts/verify.sh m6` runs the full suite on interp, node (JS),
   and the cpp binary — three targets, one core, all green.
 
+## Post-M5 demo ladder (fixtures, not kernel code)
+
+Once M4 proves CRUD and M5 proves the morph, protocol breadth is proven by
+**authoring new fixture apps** — zero kernel changes allowed, or the milestone
+fails. In order of stress: **todo app** (pure CRUD, the ledger reshaped) →
+**instagram clone** (media grid, aspect-ratio constraints, feed scroll) →
+**twitter clone** (composer + timeline + counts). Each is one `*.ir.json`
+document plus its reducer intents. Any capability gap they expose becomes a
+specced IR change in `docs/DECISIONS.md`, never an app special-case. The
+author-time canvas (drag a button, IR updates underneath) is the product goal
+after that — it needs the M2 geometry + M4 hit-testing to invert pixels back
+into constraint edits.
+
 ## What is explicitly out of scope (resist these)
 
 - Font pipeline / arbitrary fonts (one prebaked MSDF atlas is enough).

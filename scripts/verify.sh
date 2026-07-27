@@ -13,7 +13,8 @@ m0() {
 	haxe build/js.hxml
 	node bin/js/tests.js
 	echo "== m0: cpp target (hxcpp) =="
-	haxe build/cpp.hxml
+	mkdir -p bin
+	haxe build/cpp.hxml > bin/cpp-build.log 2>&1 || { cat bin/cpp-build.log; exit 1; }
 	./bin/cpp/TestMain
 }
 
