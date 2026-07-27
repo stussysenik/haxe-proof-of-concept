@@ -66,7 +66,7 @@
             "type": "button",
             "id": "form.add",
             "label": "Add",
-            "action": { "intent": "record.create" },
+            "action": { "intent": "append", "target": "records", "from": "draft" },
             "sizing": { "width": 88, "height": 36 }
           }
         ]
@@ -116,9 +116,23 @@
             },
             {
               "type": "button",
+              "id": "row.edit",
+              "label": "Edit",
+              "action": { "intent": "loadAt", "target": "records", "into": "draft" },
+              "sizing": { "width": 64, "height": 28 }
+            },
+            {
+              "type": "button",
+              "id": "row.save",
+              "label": "Save",
+              "action": { "intent": "replaceAt", "target": "records", "from": "draft" },
+              "sizing": { "width": 64, "height": 28 }
+            },
+            {
+              "type": "button",
               "id": "row.delete",
               "label": "Delete",
-              "action": { "intent": "record.delete" },
+              "action": { "intent": "removeAt", "target": "records" },
               "sizing": { "width": 72, "height": 28 }
             }
           ]
@@ -126,12 +140,15 @@
       }
     ]
   },
+  "derived": [
+    { "key": "total", "op": "sum", "of": "records", "field": "amount" },
+    { "key": "count", "op": "count", "of": "records" }
+  ],
   "state": {
-    "draft": { "title": "", "amount": "" },
+    "draft": { "title": "", "amount": "", "tag": "" },
     "records": [
       { "id": "r1", "title": "Coffee beans", "amount": "18.00", "tag": "supplies" },
       { "id": "r2", "title": "Domain renewal", "amount": "12.00", "tag": "infra" }
-    ],
-    "total": "30.00"
+    ]
   }
 }

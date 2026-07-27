@@ -14,3 +14,5 @@
 --resource fixtures/invalid/button-missing-action.ir.json@invalid/button-missing-action
 --resource fixtures/invalid/each-bind-not-string.ir.json@invalid/each-bind-not-string
 --resource fixtures/invalid/duplicate-id.ir.json@invalid/duplicate-id
+--resource fixtures/invalid/unknown-intent.ir.json@invalid/unknown-intent
+--resource fixtures/invalid/missing-action-param.ir.json@invalid/missing-action-param

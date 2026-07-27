@@ -78,13 +78,23 @@ class ParseTest extends Test {
 				switch kids[2] {
 					case Button(_, label, action, sizing):
 						Assert.equals("Add", label);
-						Assert.equals("record.create", action.intent);
+						Assert.equals("append", action.intent);
+						Assert.equals("records", action.params.get("target"));
+						Assert.equals("draft", action.params.get("from"));
 						Assert.equals(88.0, sizing.width);
 					case other: Assert.fail('expected Button, got $other');
 				}
 			case other:
 				Assert.fail('expected form Frame, got $other');
 		}
+	}
+
+	function testDerivedBlockParsesInDeclarationOrder() {
+		final d = ledger().derived;
+		Assert.equals(2, d.length);
+		Assert.equals("total", d[0].key);
+		Assert.same(Sum("records", "amount"), d[0].derivation);
+		Assert.same(Count("records"), d[1].derivation);
 	}
 
 	function testEachCarriesTemplateWithDeleteIntent() {
@@ -98,9 +108,11 @@ class ParseTest extends Test {
 				Assert.equals("records", bind);
 				switch template {
 					case Frame(_, _, _, _, _, _, kids):
-						Assert.equals(5, kids.length);
-						switch kids[4] {
-							case Button(_, _, action, _): Assert.equals("record.delete", action.intent);
+						Assert.equals(7, kids.length);
+						switch kids[6] {
+							case Button(_, _, action, _):
+								Assert.equals("removeAt", action.intent);
+								Assert.equals("records", action.params.get("target"));
 							case other: Assert.fail('expected delete Button, got $other');
 						}
 					case other: Assert.fail('expected template Frame, got $other');
@@ -142,7 +154,9 @@ class ParseTest extends Test {
 			"negative-size" => "$.root.children[0].sizing.width",
 			"button-missing-action" => "$.root.children[0]",
 			"each-bind-not-string" => "$.root.children[0].bind",
-			"duplicate-id" => "$.root.children[1].id"
+			"duplicate-id" => "$.root.children[1].id",
+			"unknown-intent" => "$.root.children[0].action.intent",
+			"missing-action-param" => "$.root.children[0].action"
 		];
 		for (name => expectedPath in cases) {
 			switch Parse.parse(haxe.Resource.getString('invalid/$name')) {

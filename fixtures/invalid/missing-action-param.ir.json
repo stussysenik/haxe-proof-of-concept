@@ -1,0 +1,11 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "dir": "column",
+    "children": [
+      { "type": "button", "id": "go", "label": "Add", "action": { "intent": "append", "target": "records" } }
+    ]
+  }
+}

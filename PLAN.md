@@ -97,6 +97,11 @@ Hard rules (the paradigms, enforced from day one):
   children contained in parents, determinism (same input → same output).
   This milestone is the heart of the thesis and it never needs a browser.
 
+> **Order note (2026-07-28):** M4 landed before M3. M4 is core-only and unblocks
+> the demo ladder, the morph, and the author-time canvas; M3 is the only
+> browser-dependent milestone and nothing depends on it. `scripts/verify.sh`
+> gates run `m0 m1 m2 m4 …` in that order.
+
 ### M3 — The Renderer: WebGL2 SDF viewport
 - One draw architecture: instanced quads, per-instance SDF params. Shaders:
   rounded-rect SDF (fill/border/shadow), MSDF text from a **prebaked atlas**

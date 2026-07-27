@@ -50,8 +50,34 @@ class Parse {
 		return {
 			version: version,
 			root: node(require(o, "root", "$"), "$.root", seen),
-			state: state
+			state: state,
+			derived: derived(o)
 		};
+	}
+
+	/**
+		`"derived": [ {"key": ..., "op": "sum"|"count", ...} ]` — an array, not
+		an object, because `Reflect.fields` order is not portable and these run
+		in declaration order.
+	**/
+	static function derived(o:Dynamic):Array<DerivedEntry> {
+		if (!Reflect.hasField(o, "derived"))
+			return [];
+		final list = expectArr(Reflect.field(o, "derived"), "$.derived");
+		final out = [];
+		for (i in 0...list.length) {
+			final p = '$$.derived[$i]';
+			final spec = expectObj(list[i], p);
+			out.push({
+				key: expectStr(require(spec, "key", p), '$p.key'),
+				derivation: switch expectStr(require(spec, "op", p), '$p.op') {
+					case "sum": Sum(expectStr(require(spec, "of", p), '$p.of'), expectStr(require(spec, "field", p), '$p.field'));
+					case "count": Count(expectStr(require(spec, "of", p), '$p.of'));
+					case other: err('$p.op', 'unknown derivation "$other"');
+				}
+			});
+		}
+		return out;
 	}
 
 	static inline final VERSION = 0;
@@ -122,11 +148,22 @@ class Parse {
 		return s;
 	}
 
+	/** An action names a kernel op and supplies exactly that op's parameters. **/
 	static function action(raw:Dynamic, path:String):Action {
 		final o = expectObj(raw, path);
 		final intent = expectStr(require(o, "intent", path), '$path.intent');
-		if (intent == "") err('$path.intent', "intent must be non-empty");
-		return {intent: intent};
+		final spec = Vocabulary.OPS.get(intent);
+		if (spec == null) err('$path.intent', 'unknown intent "$intent"');
+
+		final params = new Map<String, String>();
+		for (k in spec)
+			params.set(k, expectStr(require(o, k, path), '$path.$k'));
+
+		for (f in Reflect.fields(o))
+			if (f != "intent" && !params.exists(f))
+				err('$path.$f', 'intent "$intent" takes no parameter "$f"');
+
+		return {intent: intent, params: params};
 	}
 
 	static function weight(o:Dynamic, path:String):Int {

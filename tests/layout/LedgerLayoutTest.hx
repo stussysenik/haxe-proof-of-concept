@@ -25,7 +25,8 @@ class LedgerLayoutTest extends Test {
 	}
 
 	static function solve(vp:Viewport):Array<ResolvedFrame> {
-		return Layout.solve(ledger(), vp, M);
+		final doc = ledger();
+		return kernel.App.frames(doc, kernel.App.initial(doc), vp, M);
 	}
 
 	static function contains(outer:ResolvedFrame, inner:ResolvedFrame):Bool {

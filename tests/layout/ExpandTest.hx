@@ -11,7 +11,7 @@ import utest.Test;
 **/
 class ExpandTest extends Test {
 	static function doc(root:Node, state:Dynamic):Doc {
-		return {version: 0, root: root, state: state};
+		return {version: 0, root: root, state: state, derived: []};
 	}
 
 	static function frame(id:String, kids:Array<Node>):Node {
@@ -104,7 +104,7 @@ class ExpandTest extends Test {
 	function testExpansionIsIdempotentOnBindFreeTrees() {
 		final tree = frame("r", [text("t", Lit("plain"))]);
 		final once = Expand.expand(doc(tree, {})).root;
-		Assert.same(once, Expand.expand({version: 0, root: once, state: {}}).root);
+		Assert.same(once, Expand.expand({version: 0, root: once, state: {}, derived: []}).root);
 	}
 
 	function testInputValuesAreCollectedByInstanceId() {

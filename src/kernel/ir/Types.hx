@@ -46,9 +46,25 @@ typedef Style = {
 	final ?borderColor:Int;
 }
 
-/** The action vocabulary is closed: an action only names an intent. **/
+/**
+	The action vocabulary is closed: an action names one of the kernel's ops and
+	supplies that op's declared parameters. There is no expression language —
+	if an app needs a new capability it becomes a new named op, not a script.
+**/
 typedef Action = {
 	final intent:String;
+	final params:Map<String, String>;
+}
+
+/** Values a document declares instead of storing, recomputed after every step. **/
+enum Derivation {
+	Sum(of:String, field:String);
+	Count(of:String);
+}
+
+typedef DerivedEntry = {
+	final key:String;
+	final derivation:Derivation;
 }
 
 enum Node {
@@ -64,6 +80,10 @@ enum Node {
 typedef Doc = {
 	final version:Int;
 	final root:Node;
-	/** Initial app state, kept as raw JSON until the store (M4) owns it. **/
+
+	/** Initial app state — plain JSON data, owned by the store. **/
 	final state:Dynamic;
+
+	/** Declared derivations, applied in declaration order after every step. **/
+	final derived:Array<DerivedEntry>;
 }

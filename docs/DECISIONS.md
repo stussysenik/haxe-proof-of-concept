@@ -35,3 +35,24 @@ architectural choice. Newest last.
   re-solves so hit-testing (M4) and morph pairing (M5) can key on them.
 - 2026-07-28 — Text measurement lives behind `Measurer`; the solver is unchanged when
   real atlas metrics replace `FixedMeasurer` in M3.
+- 2026-07-28 — **Reducers do not live in apps.** The kernel ships a closed op
+  vocabulary (`kernel.ir.Vocabulary`: append / removeAt / replaceAt / loadAt /
+  set / clear) and a document names an op plus its declared parameters. An app
+  stays one JSON document, so a generated document gets working CRUD for free.
+  A new capability is a new named op, never an expression language.
+- 2026-07-28 — Derived values are declared on the document
+  (`"derived": [{key, op, of, field}]`, ops `sum`/`count`) and recomputed after
+  every step. It is an **array** because derivations run in declaration order and
+  `Reflect.fields` order is not portable across Haxe targets.
+- 2026-07-28 — An intent's `each` indices are read back off the frame instance id
+  (`rows[0]/row.delete` → `[0]`), keeping `ResolvedFrame` the input layer's only
+  input — no side table, no pointer into the IR.
+- 2026-07-28 — Typing writes straight through an input's `bind` path. An input
+  bound to `item.…` inside an `each` is inert in v0; per-row editing is
+  `loadAt` → draft → `replaceAt`, which needs no new protocol.
+- 2026-07-28 — `Store` keeps every state from step one, so undo is a consequence
+  of immutability rather than a feature. Inert dispatches record no history.
+- 2026-07-28 — M3 (WebGL viewport) and M4 (CRUD) swapped order. M4 is core-only
+  and unblocks the demo ladder, the morph, and the author-time canvas; M3 is the
+  only browser-dependent milestone and nothing depends on it. `ResolvedFrame` was
+  already the renderer's entire input, so the deferral costs no rework.

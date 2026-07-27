@@ -7,7 +7,10 @@ class TestMain {
 			new ir.ParseTest(),
 			new layout.ExpandTest(),
 			new layout.LayoutTest(),
-			new layout.LedgerLayoutTest()
+			new layout.LedgerLayoutTest(),
+			new state.OpsTest(),
+			new input.HitTestTest(),
+			new AppTest()
 		]);
 	}
 }

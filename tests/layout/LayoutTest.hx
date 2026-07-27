@@ -25,7 +25,7 @@ class LayoutTest extends Test {
 	}
 
 	static function solve(root:Node, w:Float, h:Float):Array<ResolvedFrame> {
-		return Layout.solve({version: 0, root: root, state: {}}, {w: w, h: h}, M);
+		return Layout.solve({version: 0, root: root, state: {}, derived: []}, {w: w, h: h}, M);
 	}
 
 	static function byId(fs:Array<ResolvedFrame>, id:String):ResolvedFrame {
@@ -165,7 +165,7 @@ class LayoutTest extends Test {
 	}
 
 	function testButtonSizesFromItsLabel() {
-		final fs = solve(frame("r", Column, 0, NO_PAD, cast {}, [Button("b", "Add", {intent: "x"}, cast {})]), 800, 600);
+		final fs = solve(frame("r", Column, 0, NO_PAD, cast {}, [Button("b", "Add", {intent: "set", params: ["target" => "a", "value" => "b"]}, cast {})]), 800, 600);
 
 		// label 3 chars at size 14 -> 25.2, + 2*12 padding = 49.2; height 32
 		Assert.equals(49.2, byId(fs, "b").w);
@@ -188,12 +188,12 @@ class LayoutTest extends Test {
 	function testPaintCarriesWhatTheRendererNeeds() {
 		final fs = solve(frame("r", Column, 0, NO_PAD, cast {}, [
 			Text("t", Lit("hi"), 16, 700, 0xFF0000),
-			Button("b", "Go", {intent: "go"}, cast {}),
+			Button("b", "Go", {intent: "set", params: ["target" => "a", "value" => "b"]}, cast {}),
 			Input("i", "draft.q", "Search", cast {})
 		]), 800, 600);
 
 		Assert.same(PText("hi", 16, 700, 0xFF0000), byId(fs, "t").paint);
-		Assert.same(PButton("Go", {intent: "go"}), byId(fs, "b").paint);
+		Assert.same(PButton("Go", {intent: "set", params: ["target" => "a", "value" => "b"]}), byId(fs, "b").paint);
 		Assert.same(PInput("", "Search", "draft.q"), byId(fs, "i").paint);
 	}
 
