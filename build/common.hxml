@@ -17,3 +17,4 @@
 --resource fixtures/invalid/unknown-intent.ir.json@invalid/unknown-intent
 --resource fixtures/invalid/missing-action-param.ir.json@invalid/missing-action-param
 --resource fixtures/ledger-editorial.ir.json@ledger-editorial
+--resource fixtures/todo.ir.json@todo

@@ -56,6 +56,17 @@ class Ops {
 			case "set":
 				Paths.set(state, p("target"), p("value"));
 
+			case "setAt":
+				final list = arrayAt(state, p("target"));
+				final i = index(intent);
+				if (list == null || i < 0 || i >= list.length) return state;
+				final next = list.copy();
+				final item = Paths.clone(next[i]);
+				if (!Reflect.isObject(item) || Std.isOfType(item, String)) return state;
+				Reflect.setField(item, p("field"), p("value"));
+				next[i] = item;
+				Paths.set(state, p("target"), next);
+
 			case "clear":
 				clearAt(state, p("target"));
 

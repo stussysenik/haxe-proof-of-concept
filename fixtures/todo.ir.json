@@ -1,0 +1,89 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "dir": "column",
+    "gap": 12,
+    "padding": 20,
+    "style": { "fill": "#101014" },
+    "children": [
+      {
+        "type": "frame",
+        "id": "head",
+        "dir": "row",
+        "gap": 10,
+        "padding": { "bottom": 6 },
+        "children": [
+          { "type": "text", "id": "head.title", "content": "Today", "size": 24, "weight": 600, "color": "#FFFFFF" },
+          { "type": "frame", "id": "head.spacer", "dir": "row", "sizing": { "flexGrow": 1 }, "children": [] },
+          { "type": "text", "id": "head.open", "content": { "$bind": "open" }, "size": 24, "weight": 400, "color": "#6E6E7A" }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "new",
+        "dir": "row",
+        "gap": 8,
+        "padding": 8,
+        "style": { "fill": "#1B1B22", "cornerRadius": 8 },
+        "children": [
+          {
+            "type": "input",
+            "id": "new.title",
+            "bind": "draft.title",
+            "placeholder": "What needs doing?",
+            "sizing": { "flexGrow": 1, "height": 34 }
+          },
+          {
+            "type": "button",
+            "id": "new.add",
+            "label": "Add",
+            "action": { "intent": "append", "target": "todos", "from": "draft" },
+            "sizing": { "width": 72, "height": 34 }
+          }
+        ]
+      },
+      {
+        "type": "each",
+        "id": "items",
+        "bind": "todos",
+        "template": {
+          "type": "frame",
+          "id": "item",
+          "dir": "row",
+          "gap": 10,
+          "padding": { "top": 8, "right": 10, "bottom": 8, "left": 10 },
+          "style": { "fill": "#1B1B22", "cornerRadius": 6 },
+          "children": [
+            { "type": "text", "id": "item.mark", "content": { "$bind": "item.done" }, "size": 15, "weight": 400, "color": "#6E6E7A" },
+            { "type": "text", "id": "item.title", "content": { "$bind": "item.title" }, "size": 15, "weight": 400, "color": "#EDEDF2" },
+            { "type": "frame", "id": "item.spacer", "dir": "row", "sizing": { "flexGrow": 1 }, "children": [] },
+            {
+              "type": "button",
+              "id": "item.done",
+              "label": "Done",
+              "action": { "intent": "setAt", "target": "todos", "field": "done", "value": "x" },
+              "sizing": { "width": 64, "height": 26 }
+            },
+            {
+              "type": "button",
+              "id": "item.drop",
+              "label": "Drop",
+              "action": { "intent": "removeAt", "target": "todos" },
+              "sizing": { "width": 64, "height": 26 }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derived": [{ "key": "open", "op": "count", "of": "todos" }],
+  "state": {
+    "draft": { "title": "", "done": "" },
+    "todos": [
+      { "title": "Ship the kernel gate", "done": "" },
+      { "title": "Write the morph fixture", "done": "x" }
+    ]
+  }
+}

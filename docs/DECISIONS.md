@@ -63,3 +63,7 @@ architectural choice. Newest last.
   fade in. Text and actions snap to the target. Endpoints are the inputs exactly.
 - 2026-07-28 — One settle curve (`Ease.spring`, critically damped, normalised so
   the endpoints are exact). Animation *driving* stays the viewport's job.
+- 2026-07-28 — Op vocabulary gains `setAt` (`target`, `field`, `value`), writing one
+  field of the item at the intent's index. Found by authoring the todo app: toggling
+  a per-item flag was not expressible. Recorded here as a protocol growth, which is
+  the only legal response to a capability gap — never an app special-case.

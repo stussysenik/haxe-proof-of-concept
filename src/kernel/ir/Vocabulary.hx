@@ -13,6 +13,7 @@ class Vocabulary {
 		"replaceAt" => ["target", "from"],
 		"loadAt" => ["target", "into"],
 		"set" => ["target", "value"],
+		"setAt" => ["target", "field", "value"],
 		"clear" => ["target"]
 	];
 }

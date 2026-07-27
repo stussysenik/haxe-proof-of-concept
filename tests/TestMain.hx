@@ -11,7 +11,8 @@ class TestMain {
 			new state.OpsTest(),
 			new input.HitTestTest(),
 			new AppTest(),
-			new morph.MorphTest()
+			new morph.MorphTest(),
+			new TodoAppTest()
 		]);
 	}
 }
