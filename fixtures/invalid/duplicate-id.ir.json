@@ -1,0 +1,12 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "dir": "column",
+    "children": [
+      { "type": "rect", "id": "tile" },
+      { "type": "rect", "id": "tile" }
+    ]
+  }
+}

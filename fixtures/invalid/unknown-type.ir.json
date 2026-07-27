@@ -1,0 +1,11 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "dir": "column",
+    "children": [
+      { "type": "carousel", "id": "nope" }
+    ]
+  }
+}

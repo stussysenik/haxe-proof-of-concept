@@ -1,0 +1,16 @@
+-cp src
+-cp tests
+-lib utest
+-main TestMain
+
+# Fixtures are apps, embedded as resources so all three targets read them the
+# same way (`sys.io.File` does not exist on JS).
+--resource fixtures/ledger.ir.json@ledger
+--resource fixtures/invalid/missing-id.ir.json@invalid/missing-id
+--resource fixtures/invalid/unknown-type.ir.json@invalid/unknown-type
+--resource fixtures/invalid/bad-dir.ir.json@invalid/bad-dir
+--resource fixtures/invalid/gap-not-number.ir.json@invalid/gap-not-number
+--resource fixtures/invalid/negative-size.ir.json@invalid/negative-size
+--resource fixtures/invalid/button-missing-action.ir.json@invalid/button-missing-action
+--resource fixtures/invalid/each-bind-not-string.ir.json@invalid/each-bind-not-string
+--resource fixtures/invalid/duplicate-id.ir.json@invalid/duplicate-id

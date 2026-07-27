@@ -1,5 +1,2 @@
--cp src
--cp tests
--lib utest
--main TestMain
+build/common.hxml
 -js bin/js/tests.js

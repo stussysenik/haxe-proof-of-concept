@@ -1,0 +1,10 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "dir": "column",
+    "gap": "wide",
+    "children": []
+  }
+}

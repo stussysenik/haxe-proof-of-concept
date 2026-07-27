@@ -1,0 +1,16 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "dir": "column",
+    "children": [
+      {
+        "type": "each",
+        "id": "rows",
+        "bind": 7,
+        "template": { "type": "rect", "id": "row" }
+      }
+    ]
+  }
+}

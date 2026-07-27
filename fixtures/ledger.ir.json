@@ -1,0 +1,137 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "dir": "column",
+    "gap": 16,
+    "padding": 24,
+    "style": { "fill": "#0E0E11" },
+    "children": [
+      {
+        "type": "frame",
+        "id": "header",
+        "dir": "row",
+        "gap": 12,
+        "padding": { "bottom": 8 },
+        "children": [
+          {
+            "type": "text",
+            "id": "header.title",
+            "content": "Ledger",
+            "size": 28,
+            "weight": 700,
+            "color": "#F5F5F7"
+          },
+          {
+            "type": "frame",
+            "id": "header.spacer",
+            "dir": "row",
+            "sizing": { "flexGrow": 1 },
+            "children": []
+          },
+          {
+            "type": "text",
+            "id": "header.total",
+            "content": { "$bind": "total" },
+            "size": 28,
+            "weight": 500,
+            "color": "#7DD3A0"
+          }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "form",
+        "dir": "row",
+        "gap": 8,
+        "padding": 12,
+        "style": { "fill": "#17171C", "cornerRadius": 10 },
+        "children": [
+          {
+            "type": "input",
+            "id": "form.title",
+            "bind": "draft.title",
+            "placeholder": "Title",
+            "sizing": { "flexGrow": 2, "height": 36 }
+          },
+          {
+            "type": "input",
+            "id": "form.amount",
+            "bind": "draft.amount",
+            "placeholder": "Amount",
+            "sizing": { "flexGrow": 1, "height": 36 }
+          },
+          {
+            "type": "button",
+            "id": "form.add",
+            "label": "Add",
+            "action": { "intent": "record.create" },
+            "sizing": { "width": 88, "height": 36 }
+          }
+        ]
+      },
+      {
+        "type": "each",
+        "id": "rows",
+        "bind": "records",
+        "template": {
+          "type": "frame",
+          "id": "row",
+          "dir": "row",
+          "gap": 12,
+          "padding": { "top": 10, "right": 12, "bottom": 10, "left": 12 },
+          "style": { "fill": "#17171C", "cornerRadius": 8 },
+          "children": [
+            {
+              "type": "text",
+              "id": "row.title",
+              "content": { "$bind": "item.title" },
+              "size": 16,
+              "weight": 500,
+              "color": "#F5F5F7"
+            },
+            {
+              "type": "frame",
+              "id": "row.spacer",
+              "dir": "row",
+              "sizing": { "flexGrow": 1 },
+              "children": []
+            },
+            {
+              "type": "text",
+              "id": "row.tag",
+              "content": { "$bind": "item.tag" },
+              "size": 14,
+              "weight": 400,
+              "color": "#8A8A94"
+            },
+            {
+              "type": "text",
+              "id": "row.amount",
+              "content": { "$bind": "item.amount" },
+              "size": 16,
+              "weight": 500,
+              "color": "#F5F5F7"
+            },
+            {
+              "type": "button",
+              "id": "row.delete",
+              "label": "Delete",
+              "action": { "intent": "record.delete" },
+              "sizing": { "width": 72, "height": 28 }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "state": {
+    "draft": { "title": "", "amount": "" },
+    "records": [
+      { "id": "r1", "title": "Coffee beans", "amount": "18.00", "tag": "supplies" },
+      { "id": "r2", "title": "Domain renewal", "amount": "12.00", "tag": "infra" }
+    ],
+    "total": "30.00"
+  }
+}
