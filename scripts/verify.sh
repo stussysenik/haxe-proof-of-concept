@@ -38,7 +38,7 @@ emit() {
 	echo "== $m: emit every fixture =="
 	rm -rf dist
 	haxe build/emit.hxml
-	for app in ledger ledger-editorial todo instagram; do
+	for app in ledger ledger-editorial todo instagram ledger-dragged; do
 		for f in "dist/$app/index.html" "dist/$app/App.svelte"; do
 			[ -s "$f" ] || { echo "missing or empty: $f" >&2; exit 1; }
 		done
@@ -58,7 +58,7 @@ case "$m" in
 		suite
 		smoke
 		;;
-	m7)
+	m7 | m8)
 		suite
 		smoke
 		emit

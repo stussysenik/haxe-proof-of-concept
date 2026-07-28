@@ -23,7 +23,10 @@ import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright";
 
 const ROOT = new URL("../dist/", import.meta.url).pathname;
-const APPS = ["ledger", "ledger-editorial", "todo", "instagram"];
+// `ledger-dragged` is not a fixture: it is the ledger after a real drag,
+// emitted by tools/Emit.hx. It is here so the gate covers the author-time loop
+// and not only hand-authored documents.
+const APPS = ["ledger", "ledger-editorial", "todo", "instagram", "ledger-dragged"];
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" };
 
 // Sub-pixel: CSS rounds, the solver does not. Anything above this is a real

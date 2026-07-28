@@ -5,6 +5,7 @@ class TestMain {
 		UTest.run([
 			new SmokeTest(),
 			new ir.ParseTest(),
+			new ir.WriteTest(),
 			new layout.ExpandTest(),
 			new layout.LayoutTest(),
 			new layout.LedgerLayoutTest(),
@@ -17,7 +18,10 @@ class TestMain {
 			new InstagramAppTest(),
 			new platform.SceneTest(),
 			new platform.AtlasTest(),
-			new emit.EmitTest()
+			new emit.EmitTest(),
+			new author.EditTest(),
+			new author.DragTest(),
+			new author.CanvasTest()
 		]);
 	}
 }

@@ -82,10 +82,14 @@ Hard rules (the paradigms, enforced from day one):
 | M3 renderer | landed — WebGL2 SDF viewport, real MSDF text | `verify.sh m3` |
 | M6 native proof | folded into every gate already (hxcpp runs the full suite) | `verify.sh m3` |
 | M7 emit backends | landed — HTML + Svelte from one seam, IR unchanged | `verify.sh m7` |
+| fidelity gate | landed — structure gated, geometry reported | `verify.sh m7` |
+| M8 author-time canvas | landed — drag → IR edit → re-solve → re-emit | `verify.sh m8` |
 
-`./scripts/verify.sh m7` — 883 asserts, green on interp, node JS and hxcpp, plus
-one browser smoke that reads the drawing buffer back, plus an emit run that
-writes every fixture out as real source under `dist/`.
+`./scripts/verify.sh m8` — 1219 asserts, green on interp, node JS and hxcpp, plus
+one browser smoke that reads the drawing buffer back, an emit run that writes
+every fixture out as real source under `dist/`, and a fidelity pass in which the
+browser is checked against the solver — including `ledger-dragged`, the ledger
+after a real drag.
 
 **Every milestone is landed.** What is left is the product, not the thesis.
 
@@ -108,9 +112,16 @@ Two milestones remain, then 1.0.0:
   against the kernel. Structure gated and green on all four fixtures; per-node
   geometry reported. This is what makes the builder trustworthy rather than
   merely pretty, so it landed before the builder rather than after.
-- **M8 — the author-time canvas.** Drag a frame → IR edit → re-solve → re-emit.
-  The inverse of everything above, and the only genuinely novel thing on the
-  list. It needs nothing new: M2 geometry and M4 hit-testing are the two halves.
+- **M8 — the author-time canvas** *(landed)*. Drag a frame → IR edit → re-solve
+  → re-emit. It needed nothing new from the IR, as predicted: `kernel.ir.Write`
+  gives `Parse` an inverse, `kernel.author.Edits` is a closed edit vocabulary,
+  and `kernel.author.Drag` is the only place in the kernel that reads geometry
+  in order to *write* the document. Nothing in that vocabulary sets a position —
+  a drag can only mean a structural change, which is what keeps an edited
+  document a layout rather than a screenshot. The canvas *surface* (the drawn
+  handles and drop highlights) is a viewport concern and is not the milestone;
+  the semantics it would drive are, and they are gated on three targets plus the
+  browser.
 - **publish.** Four working apps at a URL, plus the IR spec. The format is the
   asset, and a format nobody can read is not a format.
 

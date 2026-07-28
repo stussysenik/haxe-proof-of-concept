@@ -167,3 +167,52 @@ architectural choice. Newest last.
   `@font-face`, then the geometry half of the gate can tighten to ~1px and be
   gated like structure. Until then the numbers are reported honestly rather than
   tuned to pass.
+- 2026-07-28 — **The document is writable** (`kernel.ir.Write`). `Parse` gained
+  an inverse, because a document that cannot go back to disk is a session, not
+  a document — and "keep editing by prompt, by hand, or by drag" requires all
+  three editors to write the same JSON. The written form is *canonical*: field
+  order is spelled out rather than left to `Reflect.fields` (whose order is not
+  portable), so the same document serialises byte-identically on all three
+  targets, and writing an already-written document is a fixed point. Values the
+  parser would have defaulted are omitted — a round trip must not inflate the
+  file with zeros the app never declared.
+- 2026-07-28 — **Author-time edits are a closed vocabulary** (`kernel.author.Edits`:
+  `Move`, `Resize`, `SetGap`, `SetPadding`, `Insert`, `Delete`), for the same
+  reason the state ops are closed. `Move` covers reorder *and* reparent because
+  a drag is one gesture; `index` is a slot in the parent's children as they
+  stand, so a drag that ends where it started is a no-op rather than a churn.
+  **Nothing in the vocabulary sets a position** — `x/y` are outputs of the
+  solver and there is no absolute positioning to invert them into, so a drag can
+  only ever mean a structural change. A refused edit is *reported* (`EErr`)
+  rather than being silently inert like a state op: a tap in a running app must
+  never fail loudly, but "you cannot drop that there" is something the canvas
+  has to be able to show.
+- 2026-07-28 — **A drag on an `each` instance edits the template.** Resolved
+  frames carry instance ids (`items[0]/item.title`); an instance is not
+  something the document contains, so the edit lands on the template and every
+  row changes with it. Reordering the rows themselves is a *state* op, which M4
+  already owns. Consequence for the drop target: an `each` is one child of its
+  parent however many boxes it draws, so it collapses to the span its instances
+  cover — otherwise a drop into a grid of tiles would hand back a slot that does
+  not exist.
+- 2026-07-28 — **The level you point at is the level you edit.** A drop lands in
+  the innermost container under the point and the slot is chosen among *that*
+  container's children: pointing at a row's gap or padding reorders the row,
+  pointing inside one of its children edits that child. One rule, no modes and
+  no tuned edge bands. A forgiving edge affordance is a *viewport* concern — the
+  canvas snaps the point before asking — which keeps the affordance where it can
+  be seen and the semantics where they can be tested.
+- 2026-07-28 — A resize writes a *base* size, not a final one: a node that also
+  declares `flexGrow` still grows. An author edit adds a constraint to the
+  system rather than overruling it, which is what makes an edited document
+  behave like a layout instead of a screenshot. Text has no `sizing` in the IR
+  at all — its box is its content — so `Resize` on a text node is refused rather
+  than quietly inventing a field. **Deferred with trigger:** handle-drag resize
+  (pixel delta → base size) needs the *declared* size, not the resolved one, to
+  be meaningful under `flexGrow`; build it when the canvas grows handles.
+- 2026-07-28 — The fidelity gate covers `ledger-dragged`, which is not a fixture
+  but the ledger *after* a real drag, emitted by `tools/Emit.hx`. The browser is
+  asked whether the edited document lays out the way the solver says it does —
+  the only honest way to know a canvas can be trusted with the second edit. Its
+  deltas are in the same font-driven family as the hand-authored apps, with no
+  structural disagreement.
