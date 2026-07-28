@@ -121,6 +121,13 @@ never found that. `~/Desktop/ir-experiment` still reaches the same protocol from
 the other side; the two remain uncoupled, and wiring them is a stream of
 documents rather than a milestone.
 
+- **The studio** *(specced, not built)*. `docs/STUDIO.md` — the product session
+  rather than the machine session: a theme as a second document
+  (`app = document × theme`), widget toolkits labelled as exports rather than
+  fidelity-gated targets, and the application's own chrome moved into the IR so
+  navigation is the morph instead of a route change. Six steps, each with a gate;
+  steps 1–3 are the style work and are worth doing first, because "same board,
+  three themes, interpolating" is the demo that needs no explanation.
 - **M7 — emit backends** *(landed)*. One document, arbitrary output. HTML and
   Svelte prove the seam; Vue/React/Angular are one small class each, built on
   demand, not speculatively.

@@ -398,3 +398,43 @@ architectural choice. Newest last.
   cargo/GitHub template packs as generation assets** — templates are already just
   documents in `fixtures/`, so an import is a converter, not a milestone.
   Trigger — a source of templates whose format the IR can actually express.
+- 2026-07-28 — **A theme is a second document; `app = document × theme`.** Written
+  up in full as `docs/STUDIO.md`, recorded here because it touches the IR
+  contract. Nodes may carry a `role` naming an entry in a theme's role map; roles
+  resolve to literal style *before* the solver runs, so the solver never learns
+  what a theme is and the fidelity gate is untouched. Four rules keep it honest: a
+  literal `style` on a node beats its `role` (a document must stay readable on its
+  own); an unknown role is a pathed parse error like everything else; a role may
+  set text `size`/`weight` — which legitimately re-solves, since size has always
+  come from content and sizing — but **paint still may not move a box**; and the
+  default theme is a shipped file, never a fallback in code. The reason to do it
+  this way rather than as a stylesheet language: it is the same trick as the
+  morph. One state / two layouts worked because the thing in the middle was data;
+  one document / two themes works for the same reason, and it makes generation
+  better without making the parser smarter — the model names `surface.raised`
+  instead of inventing a hex code, which is this project's whole method (closed
+  vocabularies) applied to colour.
+- 2026-07-28 — **Widget-toolkit targets are exports, not fidelity-gated targets.**
+  HaxeUI is worth having behind the emit seam, but it does its own layout, so
+  emitting to it hands geometry to a second solver and two solvers cannot agree to
+  half a pixel by construction. It ships labelled as an **export**, gated on
+  structure (every node present, every binding and action surviving the round
+  trip) and never on geometry. Named as a decision because the failure mode is
+  presentational: the moment an ungated target is shown like a gated one, the
+  0.5px claim — which cost three real bugs to earn — is worth nothing. **Deferred
+  with trigger:** forking HaxeUI to match our design principles is a fork we would
+  own forever; trigger is native controls the SDF canvas cannot draw (IME, real
+  scrollbars, system menus). Until then a theme document buys "familiar styles"
+  at a fraction of the weight.
+- 2026-07-28 — **The application's chrome is a document, and navigation is the
+  morph.** The macOS rail is AppKit today, which is exactly why the first build
+  read as "for viewing": a viewer with a canvas inside it. The direction is the
+  inverse — rail, library and inspector become `*.ir.json`, solved by the same
+  solver and drawn in the same pass, so the tool is written in its own IR and the
+  library of templates is itself a template. Navigation between library, demo and
+  editor is then frame pairing plus interpolation (M5), not a route change: the
+  store is the same instance and no node unmounts. This is what makes the surface
+  read like a game UI rather than a stack of windows, and it is testable in the
+  way that matters — the studio gate asserts that node ids survive a transition,
+  not that pixels changed. The shell keeps three things only: window, menu bar,
+  file access.
