@@ -32,11 +32,29 @@ smoke() {
 	node scripts/smoke.mjs
 }
 
+# The emitters are already proven on three targets by the suite. This only
+# proves the whole ladder survives the round trip to disk as real source.
+emit() {
+	echo "== $m: emit every fixture =="
+	rm -rf dist
+	haxe build/emit.hxml
+	for app in ledger ledger-editorial todo instagram; do
+		for f in "dist/$app/index.html" "dist/$app/App.svelte"; do
+			[ -s "$f" ] || { echo "missing or empty: $f" >&2; exit 1; }
+		done
+	done
+}
+
 case "$m" in
 	m0 | m1 | m2 | m4 | m5) suite ;;
 	m3)
 		suite
 		smoke
+		;;
+	m7)
+		suite
+		smoke
+		emit
 		;;
 	*)
 		echo "unknown milestone: $m" >&2

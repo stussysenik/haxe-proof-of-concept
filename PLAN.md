@@ -81,13 +81,36 @@ Hard rules (the paradigms, enforced from day one):
 | demo ladder: instagram | landed — cost the protocol one container (`dir: grid`) | `verify.sh m3` |
 | M3 renderer | landed — WebGL2 SDF viewport, real MSDF text | `verify.sh m3` |
 | M6 native proof | folded into every gate already (hxcpp runs the full suite) | `verify.sh m3` |
+| M7 emit backends | landed — HTML + Svelte from one seam, IR unchanged | `verify.sh m7` |
 
-`./scripts/verify.sh m3` — 843 asserts, green on interp, node JS and hxcpp, plus
-one browser smoke that reads the drawing buffer back.
+`./scripts/verify.sh m7` — 883 asserts, green on interp, node JS and hxcpp, plus
+one browser smoke that reads the drawing buffer back, plus an emit run that
+writes every fixture out as real source under `dist/`.
 
-**Every milestone is landed.** What is left is the product, not the thesis: the
-demo ladder (twitter next) as fixtures, and the author-time canvas. The browser
-serves the whole ladder from one build — `?app=instagram|ledger|todo`.
+**Every milestone is landed.** What is left is the product, not the thesis.
+
+## 1.0.0 — frozen
+
+> **Describe an app → get a real web app you can keep editing: by prompt, by
+> hand, or by drag.**
+
+That is the whole scope, and it is frozen. The moat is not the GPU, not Haxe,
+and not the number of backends: it is that the *document* survives being
+regenerated, hand-edited and drag-edited in any order. Everything shipping today
+generates code that is dead on arrival for the second edit.
+
+Two milestones remain, then 1.0.0:
+
+- **M7 — emit backends** *(landed)*. One document, arbitrary output. HTML and
+  Svelte prove the seam; Vue/React/Angular are one small class each, built on
+  demand, not speculatively.
+- **M8 — the author-time canvas.** Drag a frame → IR edit → re-solve → re-emit.
+  The inverse of everything above, and the only genuinely novel thing on the
+  list. It needs nothing new: M2 geometry and M4 hit-testing are the two halves.
+
+Everything else — WebGPU, SSR/SSE, `screens`, Cassowary, native shells, more
+frameworks — is a deferral line in `docs/DECISIONS.md` with the trigger that
+unblocks it. They stay real; they stop being scope.
 
 ## Milestones (each gated by `scripts/verify.sh mN` — exit 0 or it isn't done)
 

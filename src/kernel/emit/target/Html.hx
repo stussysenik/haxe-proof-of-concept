@@ -1,0 +1,159 @@
+package kernel.emit.target;
+
+import kernel.emit.Css;
+import kernel.emit.Element;
+import kernel.emit.Lower;
+import kernel.ir.Types;
+import kernel.state.Paths;
+
+/**
+	Static HTML + CSS. The one output that works everywhere, forever: no build
+	step, no runtime, no framework.
+
+	This is the target that *chooses* to resolve `Interp` and `Repeat` against
+	`doc.state`, collapsing the document to the page it describes right now.
+	Every intent still travels with the markup as `data-intent` attributes, so
+	the page stays a description of an app rather than a screenshot of one — a
+	few hundred bytes of listener is enough to make it live again.
+**/
+class Html {
+	public static function emit(doc:Doc):String {
+		final root = Lower.lower(doc);
+		final body = new StringBuf();
+		node(root, doc.state, null, 3, body);
+
+		return '<!doctype html>\n'
+			+ '<html lang="en">\n'
+			+ '<head>\n'
+			+ '\t<meta charset="utf-8">\n'
+			+ '\t<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+			+ '\t<style>\n'
+			+ reset()
+			+ indent(Css.sheet(root), 2)
+			+ '\t</style>\n'
+			+ '</head>\n'
+			+ '<body>\n'
+			+ body.toString()
+			+ '</body>\n'
+			+ '</html>\n';
+	}
+
+	static function reset():String {
+		return '\t\t*, *::before, *::after { box-sizing: border-box; }\n'
+			+ '\t\tbody { margin: 0; font-family: Inter, system-ui, sans-serif; }\n'
+			+ '\t\tbutton, input { font: inherit; }\n\n';
+	}
+
+	// -- tree ----------------------------------------------------------------
+
+	/**
+		`scope` is the current `each` item, or null at document level. It is the
+		only context the walk carries, which is what keeps this a fold rather
+		than an interpreter.
+	**/
+	static function node(el:El, state:Dynamic, scope:Dynamic, depth:Int, out:StringBuf):Void {
+		final pad = tabs(depth);
+		switch el {
+			case Elem(tag, id, attrs, _, kids):
+				out.add('$pad<$tag class="${Css.className(id)}" data-id="$id"');
+				for (a in attrs)
+					out.add(attr(a, state, scope));
+
+				if (VOID.indexOf(tag) != -1) {
+					out.add('>\n');
+					return;
+				}
+				// A leaf holding only text stays on one line; that is how the
+				// markup would have been written by hand.
+				if (kids.length == 1 && !kids[0].match(Elem(_, _, _, _, _) | Repeat(_, _, _))) {
+					out.add('>');
+					node(kids[0], state, scope, 0, out);
+					out.add('</$tag>\n');
+					return;
+				}
+				out.add('>\n');
+				for (k in kids)
+					node(k, state, scope, depth + 1, out);
+				out.add('$pad</$tag>\n');
+
+			case Lit(text):
+				out.add(escape(text));
+
+			case Interp(path):
+				out.add(escape(str(resolve(path, state, scope))));
+
+			case Repeat(bind, _, body):
+				final items:Dynamic = resolve(bind, state, scope);
+				if (!Std.isOfType(items, Array))
+					return;
+				for (item in (cast items : Array<Dynamic>))
+					node(body, state, item, depth, out);
+		}
+	}
+
+	static function attr(a:Attr, state:Dynamic, scope:Dynamic):String {
+		return switch a {
+			case Static(name, value):
+				' $name="${escape(value)}"';
+
+			case Model(path, placeholder):
+				final v = str(resolve(path, state, scope));
+				' name="$path" placeholder="${escape(placeholder)}" value="${escape(v)}"';
+
+			case On(_, action):
+				// The intent rides along declaratively. No script, no handler
+				// name — the vocabulary is closed, so a listener needs nothing
+				// but these attributes to dispatch correctly.
+				final b = new StringBuf();
+				b.add(' data-intent="${action.intent}"');
+				for (k in action.params.keys())
+					b.add(' data-p-$k="${escape(action.params.get(k))}"');
+				b.toString();
+		}
+	}
+
+	// -- scalars -------------------------------------------------------------
+
+	static final VOID = ["input", "img", "br", "hr"];
+
+	/** `item.title` inside a repeat reads the item; everything else the root. **/
+	static function resolve(path:String, state:Dynamic, scope:Dynamic):Dynamic {
+		if (scope != null && StringTools.startsWith(path, "item."))
+			return Paths.get(scope, path.substr(5));
+		if (scope != null && path == "item")
+			return scope;
+		return Paths.get(state, path);
+	}
+
+	static function str(v:Dynamic):String {
+		if (v == null)
+			return "";
+		if (Std.isOfType(v, String))
+			return v;
+		if (Std.isOfType(v, Float) || Std.isOfType(v, Int))
+			return Lower.num(v);
+		return Std.string(v);
+	}
+
+	static function escape(s:String):String {
+		var out = StringTools.replace(s, "&", "&amp;");
+		out = StringTools.replace(out, "<", "&lt;");
+		out = StringTools.replace(out, ">", "&gt;");
+		return StringTools.replace(out, '"', "&quot;");
+	}
+
+	static function tabs(n:Int):String {
+		final b = new StringBuf();
+		for (_ in 0...n)
+			b.add("\t");
+		return b.toString();
+	}
+
+	static function indent(block:String, depth:Int):String {
+		final pad = tabs(depth);
+		final out = new StringBuf();
+		for (line in block.split("\n"))
+			out.add(line == "" ? "\n" : '$pad$line\n');
+		return out.toString();
+	}
+}

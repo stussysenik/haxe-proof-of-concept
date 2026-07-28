@@ -16,7 +16,8 @@ class TestMain {
 			new TodoAppTest(),
 			new InstagramAppTest(),
 			new platform.SceneTest(),
-			new platform.AtlasTest()
+			new platform.AtlasTest(),
+			new emit.EmitTest()
 		]);
 	}
 }

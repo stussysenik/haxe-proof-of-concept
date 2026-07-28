@@ -107,3 +107,38 @@ architectural choice. Newest last.
   ladder (instagram | ledger | todo). Swapping apps is a different string, not a
   different build — which is the whole claim, made visible.
 
+- 2026-07-28 — **A document has two classes of backend.** A *runtime renderer*
+  consumes `ResolvedFrame[]` (WebGL); a *code emitter* consumes the IR and
+  produces source (`kernel.emit`). Both are backends of the same document — the
+  IR gained nothing for M7, which is the test that the seam is in the right
+  place. `kernel/emit/` builds strings only and stays renderer-blind like the
+  rest of the core.
+- 2026-07-28 — The emit seam is `kernel.emit.Element` — a framework-neutral
+  element tree. `Lower` does everything targets share (direction, spacing,
+  sizing, colour, chrome metrics); a target spells out only interpolation,
+  iteration, two-way binding and event dispatch. Vue/React/Angular are that
+  four-place diff, so output stack is a choice rather than an architecture.
+- 2026-07-28 — **`Lower` must not expand.** `kernel.layout.Expand` unrolls
+  `each` and resolves binds for the solver; emit deliberately does not reuse it,
+  because a framework target needs the loop, not its result. Static HTML is the
+  target that *chooses* to resolve, against `doc.state`, at emit time.
+- 2026-07-28 — Emitted CSS is a stylesheet with one class per node id
+  (`head.title` → `.n-head_title`), not inline styles: a repeated node is one
+  rule, and the output is what a person would have written. Flex children carry
+  `flex-shrink:0` because the solver never shrinks (overflow is visible) and CSS
+  shrinks by default — without it the page contradicts the resolved layout.
+- 2026-07-28 — A component has no frame instance ids, so a framework target's
+  loop carries the row index (`{#each xs as item, i}` → `index: i`). The kernel
+  reads that index off `rows[0]/…`; an emitted app has to be handed it, or every
+  row's intent targets row zero.
+- 2026-07-28 — Static HTML carries intents declaratively (`data-intent`,
+  `data-p-*`) rather than inlining handlers. The op vocabulary is closed, so
+  those attributes are all a listener needs — the page stays a description of an
+  app, not a screenshot of one.
+- 2026-07-28 — **Deferred with triggers** (so they stop being scope): React/Vue/
+  Angular targets — on demand, one class each. A JS runtime for the op
+  vocabulary — when an emitted app must be interactive (M8). `screens` +
+  `navigate`, SSR/SSE — when a demo needs more than one screen. Cassowary —
+  when the author-time canvas needs "keep this 16pt from that edge", and then as
+  an *author-time* solver compiling to IR, never in the render path. WebGPU,
+  native shells, Flash/games — no trigger yet.

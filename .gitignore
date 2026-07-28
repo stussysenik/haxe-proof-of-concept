@@ -3,3 +3,4 @@ bin/
 web/app.js
 web/app.js.map
 node_modules/
+dist/
