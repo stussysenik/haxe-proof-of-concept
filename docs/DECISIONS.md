@@ -287,3 +287,57 @@ architectural choice. Newest last.
   must mean "undo the last thing I did" and not "undo the last thing of one
   particular kind". The state surviving a layout edit is the demonstrable half —
   a layout you rearranged is still the app you were using, not a reload of it.
+- 2026-07-28 — **Generation: the spec is the prompt, the kernel is the referee.**
+  `scripts/gen.mjs` turns one English sentence into a document. The system prompt
+  is `docs/IR.md` **verbatim**, not a summary of it — a summary is a second
+  source of truth about the format, and the second source is the one that rots.
+  Because that page is already executable (`tests/ir/SpecTest.hx` runs every JSON
+  block in it through the real parser on all three targets), what the agent is
+  told and what the kernel enforces cannot drift apart: they are one file, and
+  the suite fails when they diverge. The model is not trusted and does not need
+  to be — `tools/Check.hx` is the referee, and it asks the three questions that
+  actually matter in the three ways they can fail: does it **parse** (a
+  `(path, reason)` pair, which is what a repair turn can act on — "invalid" is
+  not actionable), does it **round trip** (a document that cannot go back to disk
+  is a session, not a format), and does it **solve** (well-formed is not the same
+  as being an app). Refusals are fed straight back as the next turn. This is why
+  the generator is ~150 lines rather than a schema-constrained decoder: the IR is
+  recursive — a frame contains frames — and constrained JSON decoders reject
+  recursion, so a strict parser with a good error path beats a grammar that
+  cannot express the format. **The network is never in the gate's path.** What is
+  gated is the generated *document*, committed as a fixture and replayed like any
+  hand-authored one; `fixtures/trello.ir.json` is in `Emit`'s app list
+  undistinguished from the rest, because that is the claim — a generated document
+  is a document.
+- 2026-07-28 — **A border is paint, not layout.** The first generated app was
+  also the first to use `borderWidth`, and the fidelity gate immediately caught
+  the browser laying every card out 2px larger in each axis than the solver said.
+  The solver has never measured a border; the spec files `borderWidth` under
+  **Style** beside `fill`, not under **Sizing**. So the emitters were wrong, not
+  the solver: `Lower` now writes `box-shadow: inset` rather than `border`, which
+  paints identically, clips to the corner radius, and does not move geometry.
+  `box-sizing: border-box` does not save this — it only binds when a width is
+  declared, and a card sized by its content has none. Worth naming as the
+  general rule: **`style` may never affect a box's size.** That is what keeps one
+  document laying out the same under the solver, the browser and the SDF
+  renderer. Five hand-authored fixtures never found this; a document written by
+  something that had only read the spec found it on the first try, which is the
+  argument for keeping a generator pointed at the gate.
+- 2026-07-28 — **Properties are the same closed vocabulary as the drag.**
+  "Adjust its properties" needs no new IR: `SetGap`, `SetPadding` and `Resize`
+  are the whole of what an inspector can offer, because everything else about a
+  box is an output of the solver rather than a field. `trello-tuned` is the
+  generated board after three such edits, emitted and held to the same half-pixel
+  as everything else. The inspector *panel* is a viewport concern and follows the
+  same order M8 used: semantics gated on three targets first, surface after.
+- 2026-07-28 — **Deferred: a macOS shell. Trigger — someone needs to run it
+  without a browser window.** Priced honestly, because "build the Mac app" is two
+  very different purchases. A **Metal viewport** is a second renderer — the SDF
+  pipeline written again against a different API — and PLAN.md is right to keep
+  it out of the PoC; it is the next repo, not a milestone here. A **WKWebView
+  shell** around the canvas that already works is roughly a day, needs zero
+  kernel change, and produces a signable `.app`. hxcpp already compiles the core
+  natively and is green in every gate, so the native compile path is not the open
+  question — the viewport is. Take the shell when the demo needs to be an icon in
+  the dock; take Metal only when a real constraint (frame budget, no browser at
+  all) demands it.

@@ -131,8 +131,17 @@ class Lower {
 			ds.push(d("background", hex(style.fill)));
 		if (style.cornerRadius != null)
 			ds.push(d("border-radius", px(style.cornerRadius)));
+		// An inset shadow, not `border`. The spec files `borderWidth` under Style
+		// alongside `fill`, not under Sizing — a border is paint, and paint does
+		// not move geometry. The solver agrees: it never measures one. A real
+		// `border` would disagree with it by exactly twice the width on every
+		// content-sized box, which is what the fidelity gate caught the first
+		// time a document arrived using one. `box-sizing: border-box` does not
+		// save this: it only binds when a width is declared, and a card that
+		// grows to its content has none. Inset shadows also clip to the corner
+		// radius, so the rounded case stays right for free.
 		if (style.borderWidth != null)
-			ds.push(d("border", '${px(style.borderWidth)} solid ${hex(style.borderColor == null ? 0 : style.borderColor)}'));
+			ds.push(d("box-shadow", 'inset 0 0 0 ${px(style.borderWidth)} ${hex(style.borderColor == null ? 0 : style.borderColor)}'));
 		place(ds, ctx, stretches);
 		return ds;
 	}

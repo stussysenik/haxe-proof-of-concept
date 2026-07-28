@@ -28,7 +28,12 @@ const ROOT = new URL("../dist/", import.meta.url).pathname;
 // `ledger-dragged` is not a fixture: it is the ledger after a real drag,
 // emitted by tools/Emit.hx. It is here so the gate covers the author-time loop
 // and not only hand-authored documents.
-const APPS = ["ledger", "ledger-editorial", "todo", "instagram", "ledger-dragged"];
+// `trello` is not hand-authored either: it was generated from a sentence and is
+// held to exactly the same half-pixel as the rest. A generated app that the
+// browser lays out differently from the solver is not an app you can keep
+// editing, so the generator gets no exemption. `trello-tuned` is that document
+// after three property edits, which is the inspector's half of author-time.
+const APPS = ["ledger", "ledger-editorial", "todo", "instagram", "ledger-dragged", "trello", "trello-tuned"];
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" };
 
 // Sub-pixel: CSS rounds, the solver does not. Anything above this is a real

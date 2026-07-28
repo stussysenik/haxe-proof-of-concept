@@ -1,0 +1,224 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "dir": "column",
+    "gap": 16,
+    "padding": { "top": 16, "right": 16, "bottom": 16, "left": 16 },
+    "children": [
+      {
+        "type": "frame",
+        "id": "header",
+        "dir": "row",
+        "gap": 8,
+        "children": [
+          {
+            "type": "text",
+            "id": "boardTitle",
+            "content": "Kanban Board",
+            "size": 24,
+            "weight": 700
+          },
+          {
+            "type": "text",
+            "id": "cardCount",
+            "content": { "$bind": "totalCount" },
+            "size": 16,
+            "color": "#555555"
+          }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "boardRow",
+        "dir": "row",
+        "gap": 12,
+        "children": [
+          {
+            "type": "frame",
+            "id": "colTodo",
+            "dir": "column",
+            "gap": 8,
+            "children": [
+              {
+                "type": "text",
+                "id": "todoHeading",
+                "content": "Todo",
+                "size": 20,
+                "weight": 600
+              },
+              {
+                "type": "each",
+                "id": "todoEach",
+                "bind": "todo",
+                "template": {
+                  "type": "frame",
+                  "id": "todoCard",
+                  "dir": "column",
+                  "gap": 4,
+                  "sizing": { "flexGrow": 1 },
+                  "style": { "fill": "#FFFFFF", "cornerRadius": 4, "borderWidth": 1, "borderColor": "#CCCCCC" },
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "todoCard.title",
+                      "content": { "$bind": "item.title" },
+                      "weight": 500
+                    },
+                    {
+                      "type": "text",
+                      "id": "todoCard.tag",
+                      "content": { "$bind": "item.tag" },
+                      "size": 12,
+                      "color": "#777777"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "colDoing",
+            "dir": "column",
+            "gap": 8,
+            "children": [
+              {
+                "type": "text",
+                "id": "doingHeading",
+                "content": "Doing",
+                "size": 20,
+                "weight": 600
+              },
+              {
+                "type": "each",
+                "id": "doingEach",
+                "bind": "doing",
+                "template": {
+                  "type": "frame",
+                  "id": "doingCard",
+                  "dir": "column",
+                  "gap": 4,
+                  "sizing": { "flexGrow": 1 },
+                  "style": { "fill": "#FFFFFF", "cornerRadius": 4, "borderWidth": 1, "borderColor": "#CCCCCC" },
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "doingCard.title",
+                      "content": { "$bind": "item.title" },
+                      "weight": 500
+                    },
+                    {
+                      "type": "text",
+                      "id": "doingCard.tag",
+                      "content": { "$bind": "item.tag" },
+                      "size": 12,
+                      "color": "#777777"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "colDone",
+            "dir": "column",
+            "gap": 8,
+            "children": [
+              {
+                "type": "text",
+                "id": "doneHeading",
+                "content": "Done",
+                "size": 20,
+                "weight": 600
+              },
+              {
+                "type": "each",
+                "id": "doneEach",
+                "bind": "done",
+                "template": {
+                  "type": "frame",
+                  "id": "doneCard",
+                  "dir": "column",
+                  "gap": 4,
+                  "sizing": { "flexGrow": 1 },
+                  "style": { "fill": "#FFFFFF", "cornerRadius": 4, "borderWidth": 1, "borderColor": "#CCCCCC" },
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "doneCard.title",
+                      "content": { "$bind": "item.title" },
+                      "weight": 500
+                    },
+                    {
+                      "type": "text",
+                      "id": "doneCard.tag",
+                      "content": { "$bind": "item.tag" },
+                      "size": 12,
+                      "color": "#777777"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "composer",
+        "dir": "row",
+        "gap": 8,
+        "children": [
+          {
+            "type": "input",
+            "id": "draft.title",
+            "bind": "draft.title",
+            "placeholder": "Card title",
+            "sizing": { "flexGrow": 1 }
+          },
+          {
+            "type": "input",
+            "id": "draft.tag",
+            "bind": "draft.tag",
+            "placeholder": "Tag",
+            "sizing": { "flexGrow": 1 }
+          },
+          {
+            "type": "button",
+            "id": "addButton",
+            "label": "Add",
+            "action": { "intent": "append", "target": "todo", "from": "draft" },
+            "sizing": { "width": 80 }
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "doing": [
+      {
+        "tag": "Design",
+        "title": "Design UI"
+      }
+    ],
+    "done": [],
+    "draft": {
+      "tag": "",
+      "title": ""
+    },
+    "todo": [
+      {
+        "tag": "Docs",
+        "title": "Write spec"
+      },
+      {
+        "tag": "Code",
+        "title": "Implement parser"
+      }
+    ],
+    "totalCount": 3
+  }
+}

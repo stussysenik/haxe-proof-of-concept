@@ -18,7 +18,11 @@ import platform.web.BmfAtlas;
 	three by the suite.
 **/
 class Emit {
-	static final APPS = ["ledger", "ledger-editorial", "todo", "instagram"];
+	// `trello` is not hand-authored: it was generated from one English sentence
+	// by `scripts/gen.mjs` and accepted by the kernel's own parser, round trip
+	// and solver. It is in this list, undistinguished from the rest, because
+	// that is the claim — a generated document is a document.
+	static final APPS = ["ledger", "ledger-editorial", "todo", "instagram", "trello"];
 
 	/**
 		The viewport the fidelity gate compares at. One number in one place: the
@@ -38,9 +42,46 @@ class Emit {
 		// *edited* document lays out the way the solver says it does, which is
 		// the only way to know a canvas can be trusted with the second edit.
 		write(DRAGGED, drag(load("ledger"), "header.title"));
+
+		// The other half of author-time: not *where* a node sits but *what it is
+		// like*. `Move` is the structural verb; `SetGap`, `SetPadding` and
+		// `Resize` are the declared-property verbs, and they are the whole of
+		// what an inspector panel can offer — there is nothing else in the
+		// vocabulary, because everything else about a node's box is an output.
+		// A properties panel is therefore a view of this, not a new capability:
+		// the same closed vocabulary the drag writes through.
+		write(TUNED, tune(load("trello")));
 	}
 
 	static final DRAGGED = "ledger-dragged";
+	static final TUNED = "trello-tuned";
+
+	/**
+		The generated board, adjusted the way a person adjusts one: give the
+		board room to breathe, pad the columns, and pin the Done column to a
+		fixed width so it stops sharing the row equally. Three edits from the
+		closed vocabulary, applied to a document nobody hand-wrote.
+	**/
+	static function tune(doc:Doc):Doc {
+		return fold(doc, [
+			SetGap("boardRow", 24),
+			SetPadding("colTodo", {top: 12, right: 12, bottom: 12, left: 12}),
+			Resize("colDone", 220, null)
+		]);
+	}
+
+	static function fold(doc:Doc, edits:Array<Edit>):Doc {
+		var out = doc;
+		for (e in edits)
+			out = switch Edits.apply(out, e) {
+				case EOk(next): next;
+				case EErr(reason):
+					Sys.stderr().writeString('the edit $e was refused: $reason\n');
+					Sys.exit(1);
+					null;
+			}
+		return out;
+	}
 
 	static function load(app:String):Doc {
 		return switch Parse.parse(sys.io.File.getContent('fixtures/$app.ir.json')) {

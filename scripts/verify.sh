@@ -32,6 +32,18 @@ smoke() {
 	node scripts/smoke.mjs
 }
 
+# A generated document gets no exemption. `scripts/gen.mjs` needs a network and
+# a key and is therefore never in the gate's path; what is gated is the document
+# it produced, replayed through the same referee the repair loop used — the real
+# parser, the round trip, the solver. If a generated app could not survive this,
+# "describe an app → get a real web app" would be a demo rather than a claim.
+generated() {
+	echo "== $m: the generated document =="
+	for app in trello; do
+		CHECK_IN="fixtures/$app.ir.json" haxe build/check.hxml | sed "s/^/  $app: /"
+	done
+}
+
 # The emitters are already proven on three targets by the suite. This only
 # proves the whole ladder survives the round trip to disk as real source.
 emit() {
@@ -91,6 +103,7 @@ case "$m" in
 		suite
 		smoke
 		canvas
+		generated
 		emit
 		fidelity
 		site

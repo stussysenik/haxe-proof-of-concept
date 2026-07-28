@@ -171,6 +171,13 @@ rather than a screenshot.
 `fill`, `borderColor` (`#RRGGBB`), `cornerRadius`, `borderWidth` (≥ 0). Absent
 means unstyled.
 
+**Style never affects size.** A border is paint: the solver does not measure one,
+and neither may any target — the HTML backend draws it as an inset shadow rather
+than a CSS `border` precisely so that a bordered box is exactly as big as an
+unbordered one. Size comes from [Sizing](#sizing) and from content, and from
+nowhere else. This is what lets one document lay out identically under the
+solver, the browser and the GPU renderer.
+
 ### Paths
 
 State is addressed by dot-path: `draft.title`, `records`. Inside an `each`,

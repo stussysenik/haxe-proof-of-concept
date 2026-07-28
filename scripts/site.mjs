@@ -23,6 +23,8 @@ const APPS = [
 	["todo", "Todo", "The ledger reshaped. Landed as a fixture with zero kernel changes."],
 	["instagram", "Instagram", "Media grid under aspect-ratio constraints. Cost the protocol exactly one container: dir: grid."],
 	["ledger-dragged", "Ledger, dragged", "Not hand-authored: the ledger after a real drag, written back out as a document and emitted as an app in its own right."],
+	["trello", "Trello, from a sentence", "Not hand-authored either: one English sentence through scripts/gen.mjs, accepted first try by the kernel's own parser, round trip and solver. The spec it was written against is the spec below."],
+	["trello-tuned", "Trello, adjusted", "The generated board after three property edits — gap, padding, a pinned column width. Everything an inspector can offer, because the edit vocabulary is closed."],
 ];
 
 const ART = [

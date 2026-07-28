@@ -84,7 +84,8 @@ Hard rules (the paradigms, enforced from day one):
 | M7 emit backends | landed — HTML + Svelte from one seam, IR unchanged | `verify.sh m7` |
 | fidelity gate | landed — structure **and geometry** gated to 0.5px | `verify.sh m7` |
 | M8 author-time canvas | landed — drag → IR edit → re-solve → re-emit, **with the surface** | `verify.sh m8` |
-| publish | landed — five apps + the executable IR spec as a static site | `verify.sh publish` |
+| publish | landed — seven apps + the executable IR spec as a static site | `verify.sh publish` |
+| generation | landed — one sentence → a document the kernel accepts | `verify.sh publish` |
 
 `./scripts/verify.sh publish` — 1246 asserts, green on interp, node JS and hxcpp, plus
 one browser smoke that reads the drawing buffer back, an emit run that writes
@@ -105,11 +106,19 @@ and not the number of backends: it is that the *document* survives being
 regenerated, hand-edited and drag-edited in any order. Everything shipping today
 generates code that is dead on arrival for the second edit.
 
-Every step below is landed. Of the frozen sentence, *by hand* and *by drag* are
-done and gated; what it still owes is *by prompt* — the generation loop, which
-`~/Desktop/ir-experiment` already has and which this kernel stays deliberately
-uncoupled from. It reaches the same protocol from the other side, so wiring the
-two together is a stream of documents, not a milestone here.
+Every step below is landed, and as of 2026-07-28 so is the last third of the
+sentence: **by prompt** now works here too. `scripts/gen.mjs` takes one English
+sentence, hands the model `docs/IR.md` verbatim as its system prompt, and lets
+`tools/Check.hx` — the real parser, the real round trip, the real solver — decide
+whether what comes back is an app, feeding its `(path, reason)` refusals back as
+repair turns. `fixtures/trello.ir.json` is a kanban board written that way,
+accepted on the first attempt, and it now sits in the emit list undistinguished
+from the hand-authored fixtures. It paid for itself immediately: it was the first
+document to use `borderWidth`, and the fidelity gate caught the browser laying
+every card out 2px larger than the solver did. Five hand-written fixtures had
+never found that. `~/Desktop/ir-experiment` still reaches the same protocol from
+the other side; the two remain uncoupled, and wiring them is a stream of
+documents rather than a milestone.
 
 - **M7 — emit backends** *(landed)*. One document, arbitrary output. HTML and
   Svelte prove the seam; Vue/React/Angular are one small class each, built on

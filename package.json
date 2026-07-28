@@ -5,7 +5,8 @@
 	"description": "Node is here for the browser gates and to assemble the site. The kernel is Haxe.",
 	"scripts": {
 		"smoke": "node scripts/smoke.mjs",
-		"site": "node scripts/site.mjs"
+		"site": "node scripts/site.mjs",
+		"gen": "node scripts/gen.mjs"
 	},
 	"devDependencies": {
 		"playwright": "1.62.0"
