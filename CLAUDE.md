@@ -57,6 +57,27 @@ roughly **two A4 pages**, and when a topic pushes past it, that pressure is the
 signal to sharpen wording or move a long-form argument into `docs/`, never to
 drop a rule.
 
+## Check the literature before inventing a protocol
+
+Every load-bearing choice here — closed vocabularies, a document that round-trips,
+UI as a pure function of state, generation as choice rather than free text — is a
+solved problem somewhere in the literature. **Before deciding anything that
+touches the IR contract, the generator, or an architectural seam, read what has
+already been proven and cite it.** Not to borrow authority: to find the failure
+mode someone else already paid for, and to steal the vocabulary so the design can
+be argued about in words that already mean something.
+
+The trigger is specific, not "when it feels academic": a new vocabulary, a new
+layer, a claim about determinism or expressiveness, or a deferral that hinges on
+"this is the door to X." Ordinary implementation does not need it.
+
+The output lands in `docs/RESEARCH.md` — one entry per question: the claim, the
+primary sources with title/author/year, what they actually establish, **and where
+they disagree with what we are doing.** A review that only confirms is a review
+that was not done. `docs/DECISIONS.md` then cites the entry rather than restating
+it. Prefer papers, specs, and the source of a real system over blog summaries;
+if a claim cannot be sourced, say so in the entry instead of quietly dropping it.
+
 ## Scope discipline
 
 1.0.0 is frozen at one sentence in `PLAN.md`. The project's failure mode is

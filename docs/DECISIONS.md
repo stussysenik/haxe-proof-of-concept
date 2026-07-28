@@ -534,3 +534,151 @@ architectural choice. Newest last.
   the morph" was supposed to mean. **Known consequence:** a round trip writes the
   *resolved* document, so roles do not survive `Write` today. Trigger to fix —
   the author-time canvas needs to edit a themed document and keep its theme.
+
+- 2026-07-28 — **The design substrate is a theme corpus, not an inspiration
+  folder — and the role vocabulary must close before it can grow.** The ask: build
+  a library of good frontend/design reference (Mobbin-style) so generation is not
+  "cooking empty" and so there is something to charge from. Priced against the
+  seam rather than added as a milestone. Screenshots cannot enter the loop — the
+  entry/exit map has exactly one way in for a document, and a PNG is not a
+  document. The only artefact of taste this kernel can consume is a **theme**
+  (`{version, roles: {name → style}}`), so the library is `themes/*.json` plus the
+  logic that picks one. That is also the sellable unit: a theme is data, it is a
+  pure function of nothing, and it repaints every document without moving a box
+  (already gated by `theme-repaint`). Two consequences:
+  **(1) Close the role list.** `themes/{default,editorial,terminal}.json` already
+  share the same 10 roles (`surface.{page,sunken,raised}`,
+  `text.{title,heading,body,small,caption,muted}`, `accent`) — by convention, not
+  by the parser. Until a theme is *required* to define exactly that set, a corpus
+  is not interchangeable: document A × theme B may hit a missing role at parse
+  time, and "any theme works on any document" is the whole product claim. Closing
+  it is a check in `kernel.theme.Theme` (~20 lines) and a table in `docs/IR.md`;
+  the generator then names roles from a fixed list, which is the same closed
+  vocabulary trick as `Op`/`Edit`. Trigger to do it: the second contributed theme,
+  or the first generated one.
+  **(2) Source legally, mechanically.** Do not scrape Mobbin/Dribbble — the value
+  is in screenshots we cannot execute and the terms forbid it. Published, licensed
+  token sets convert to a 10-role theme by hand in minutes and carry real taste:
+  Radix Colors, Tailwind, GitHub Primer, IBM Carbon, Material, Atlassian, Shopify
+  Polaris, USWDS. Reference imagery stays *outside* the repo as a mood input to
+  authoring; only the resulting theme document lands. **Deferred, not built:** no
+  theme beyond the three shipped until (1) lands, because an open vocabulary makes
+  every added theme a future migration.
+
+- 2026-07-28 — **Every fixture is the same app, and the missing piece is a
+  predicate on derivations — not a new milestone.** The ask: stop demoing todo
+  lists, where a record has one state, and demo business/financial documents where
+  a record moves through 2–3 states and the numbers react. The diagnosis is
+  literal — `todo`, `instagram`, `trello`, `ledger` all have state of the shape
+  `{list, draft}`, and `ledger` is a todo with a decimal field. `trello`'s three
+  columns are three separate lists, so moving a card is remove+append rather than
+  a transition on a record. Priced against the seam, three findings:
+  **(1) The transition verb already exists.** `setAt` writes a field on a record
+  at an index, so `status: open → paid` needs no new `Op`. The status vocabulary
+  ("open/paid/overdue") is per-document data, never kernel vocabulary — the kernel
+  must not learn what an invoice is.
+  **(2) The gap is that `Count`/`Sum` have no predicate.** Every business document
+  is one list partitioned by status and summed per partition: outstanding vs paid,
+  spent vs remaining, in vs out. `sum of records field amount` yields one number,
+  so that document is currently inexpressible — which is why every fixture came
+  out a list. The fix is an optional `where` on the two existing derivations
+  (`{"op":"sum","of":"invoices","field":"amount","where":{"field":"status","is":"open"}}`)
+  — one field in `DerivedEntry`, one filter in `Derive.items`, plus `Parse`/`Write`
+  and the `docs/IR.md` table. It does **not** grow the op list, so `Derive`'s own
+  rule (a third op is a protocol decision, not a convenience) is untouched.
+  **(3) Scalar arithmetic between derived keys stays deferred.** `tax = subtotal ×
+  rate`, `balance = income − expenses` need an op reading two keys, and that is the
+  door to an expression language — the one thing `derived` exists to avoid. It is
+  mostly unnecessary: two `where`-partitions of one list give a split without
+  arithmetic. Trigger to revisit: a document that needs a *rate* (tax, interest,
+  percentage) rather than a partition — at which point it is a named binary op over
+  two keys, still not an expression language.
+  Fixture to follow (1)+(2): one document where clicking a row moves it between
+  three statuses and two totals move in opposite directions. That is the demo that
+  needs no caption.
+
+- 2026-07-28 — **A generative combinator layer is the right answer to
+  determinism — above the IR, at author time, never in the document.** The ask:
+  write the generative machinery *pre-AI* — macros, composites, a way of solving —
+  so the model only picks surface-level choices and composes down the tree, rather
+  than emitting a whole recursive document and being graded afterwards. Agreed on
+  the substance. Today `scripts/gen.mjs` asks for ~200 lines of recursive JSON and
+  validates post hoc, repairing up to five times against `tools/Check.hx`; validity
+  is a property of every token. A combinator layer collapses the error surface to
+  *"a choice not in the enum"*, which is the same trick as `Op` and `Edit` applied
+  to generation. It also explains why every fixture came out a list: nothing above
+  the node level exists to choose *from*.
+  **The shape.** A small algebra of composites — `list(of, row)`, `board(columns)`,
+  `form(fields)`, `stats(derivations)` — each a pure function down to IR. The
+  existing analogue is `emit/Lower.hx`: one closed set deterministically lowered to
+  another. This is that same move one level *up*. The model then emits a choice
+  tree of depth 2–3 (which composite, which fields, which role, which partition),
+  not a document.
+  **The hard rule that keeps it from becoming a second format:** a composite is an
+  **author-time expansion, never a document node.** It expands before anything is
+  written; the file on disk is always plain IR; `Write` never sees it. A macro that
+  survived into the document would be a second way in and would break the round
+  trip — the one property the whole system rests on. So it lives beside `gen.mjs`,
+  outside the gate, and what ships is still the generated document, replayed
+  deterministically like any hand-authored app.
+  **Honest cost and status.** This is a real layer (~150–300 lines), not the "one
+  class, ~80 lines" that most new directions price at, and it is **not** required by
+  the frozen sentence — `gen.mjs` already turns a sentence into an app the gate
+  accepts. It buys determinism and taste, not capability, and it is worth the most
+  *after* the theme corpus and the `where` predicate land, because those supply the
+  choices it would compose. **Keep the escape hatch:** raw IR + validator stays, or
+  the generator can only ever make apps someone anticipated. Composites are the
+  default path, not the only one.
+
+- 2026-07-28 — **"Unreal Engine on the web" — already answered; see the switchable-
+  engine entry above.** The distinction stands unchanged: a **renderer** is
+  switchable because it is an exit (a pure function of the document); an **engine
+  that owns state** — a game loop, physics, a simulation — is not, because it would
+  hold state the document does not, the one arrow the entry/exit map forbids. The
+  honest forms remain the two already recorded: an opaque box the kernel reserves
+  and does not draw, or a second runtime reaching the same protocol from outside,
+  as `ir-experiment` does. On the commercial point: what is defensible here is not
+  matching an engine's rendering — it is that the **document is data**, so an app
+  can be generated, themed, forked and round-tripped. The sellable units are the
+  protocol and the theme corpus, not the rasteriser. Recorded so the next session
+  does not re-open it as a milestone.
+
+- 2026-07-28 — **Literature review is now a step, and its first pass corrected
+  us twice.** `CLAUDE.md` gained § *Check the literature before inventing a
+  protocol*: anything touching the IR contract, the generator, or a seam gets
+  sourced before it gets decided, and the findings land in `docs/RESEARCH.md` with
+  the disagreements kept — a review that only confirms was not done. First pass
+  (`docs/RESEARCH.md` §1, verified) lands three corrections, none of which we
+  would have found by reasoning:
+  **(1) `scripts/gen.mjs`'s stated rationale is half false.** Its header claims
+  constrained decoders cannot express recursion. CFG-based decoders (SynCode,
+  XGrammar's pushdown automaton, llama.cpp's mutually-recursive `json.gbnf`) do it
+  by construction; only the *regex/FSM* lineage cannot, and JSON **Schema** mode is
+  depth-capped and `$ref`-fragile. The comment should be corrected to say that, not
+  deleted — the decision it defends is still right, for a better reason.
+  **(2) The better reason: masked decoding has a measured quality cost.** Park et
+  al. (NeurIPS 2024) prove per-token masking distorts the distribution — grammatical
+  but low-likelihood output; Tam et al. (EMNLP 2024) measure reasoning decline under
+  format restriction. That, not recursion, is why validate-and-repair earns its
+  place. **It also constrains the combinator layer:** composites must arrive as an
+  in-context grammar plus a deterministic expander, never as a masked decoder, or we
+  import this cost to solve a problem `tools/Check.hx` already solves.
+  **(3) `ATTEMPTS = 5` is folklore.** Olausson et al. (ICLR 2024) find self-repair
+  gains modest once cost is counted, and credit the *verifier* rather than the loop;
+  Huang et al. find intrinsic self-correction degrades accuracy. Our pathed
+  `(path, reason)` is exactly the external verifier they credit, so the loop is
+  sound — but no source shows five productive rounds. Change pending: **1–2 repairs,
+  then resample from scratch**, since independent samples beat further repair on the
+  same transcript.
+  **The sharpest objection to combinators, recorded against ourselves:** an invented
+  `list()/board()/form()` vocabulary is zero-resource, while the model's prior over
+  JSON UI trees is enormous, and LLMs are measurably worse on low-resource DSLs
+  (Joel et al., TOSEM 2025). Shrinking the output space and moving off-distribution
+  pull in opposite directions. So the combinator layer must be **measured against
+  the existing free-form path**, not assumed to beat it — that benchmark is now part
+  of its cost.
+  **Still unsourced** (`docs/RESEARCH.md` §2–3, agents killed by a spend limit):
+  combinator algebras and library learning (SPJ's *Composing contracts*, SKETCH,
+  DreamCoder), macro expansion vs. re-editability, design-token levels and their
+  licences, incremental computation for `derived`. The token-licence question in
+  particular gates the theme corpus and is unanswered.
