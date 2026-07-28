@@ -237,3 +237,31 @@ architectural choice. Newest last.
   `verify.sh publish` exits 1. **Deferred with trigger:** no host, domain or
   deploy step lives in this repo; the artefact is static and portable, so wire
   one up when there is a URL to own, not before.
+- 2026-07-28 — **Geometry is gated, not reported.** The fidelity gate used to
+  check structure and merely print per-node deltas, because the numbers were
+  unusable: the emitted page named `Inter` and shipped nothing, so the browser
+  measured whatever the machine had and one label sat 860px from where the
+  solver put it. A page now carries the face it was measured with, inlined as a
+  `data:` URI (`kernel.emit.Face`, 5.8 KB subset to the atlas charset), states
+  its own line height rather than letting the browser round a font's ascent to
+  whole pixels, and sets `font-synthesis: none` so a 600-weight heading is not
+  smeared bold and widened past what the solver measured. Worst delta across all
+  five apps is now **0.08px**, and `scripts/fidelity.mjs` fails above 0.5px.
+  A canvas promises that the box you drag is the box that ships; until this, the
+  gate could not tell whether that promise held.
+- 2026-07-28 — **A leaf keeps its own size; only containers stretch.** That was
+  already the solver's cross-axis rule (`Layout.crossSize`), but CSS stretches
+  every flex item alike, so emitted text filled its container: the same pixels
+  drawn, a different box, and a canvas puts its handles on the box. `Lower`
+  now writes the rule down as `align-self: start` on every non-container child.
+- 2026-07-28 — **Empty text has no box.** A binding that resolves to `""` used
+  to reserve a full line height, while CSS generates no line box for empty
+  inline content — so a blank checkmark pushed everything below it a line out of
+  true. `Layout.contentSize` now measures empty text as zero. This is a layout
+  contract change: an unresolved binding occupies nothing until it resolves.
+- 2026-07-28 — **Targets render derived state.** `Html`/`Svelte` resolved
+  bindings against `doc.state`, which does not contain the fields the document
+  computes — so the ledger's total emitted as an empty box while the solver had
+  laid out its width. Both now render `App.initial(doc)`, the same state the
+  solver resolves against. **Deferred with trigger:** the Svelte runtime still
+  does not re-derive after a dispatch; wire that when the runtime ships.

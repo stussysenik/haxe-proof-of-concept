@@ -176,7 +176,11 @@ class Layout {
 	static function contentSize(n:Node, m:Measurer, ?avail:Null<Float>):TextSize {
 		return switch n {
 			case Text(_, Lit(s), size, weight, _):
-				m.measure(s, size, weight);
+				// No text is no box. A binding that resolves to "" must not
+				// reserve a line the page will never draw — CSS generates no line
+				// box for empty inline content, and a solver that disagrees puts
+				// every sibling below it out of true by one line height.
+				s == "" ? {w: 0.0, h: 0.0} : m.measure(s, size, weight);
 
 			case Text(_, Bind(_), size, _, _):
 				{w: 0, h: size * 1.2};

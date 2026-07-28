@@ -1,6 +1,7 @@
 package kernel.emit.target;
 
 import kernel.emit.Css;
+import kernel.emit.Face;
 import kernel.emit.Element;
 import kernel.emit.Lower;
 import kernel.ir.Types;
@@ -17,10 +18,20 @@ import kernel.state.Paths;
 	few hundred bytes of listener is enough to make it live again.
 **/
 class Html {
-	public static function emit(doc:Doc):String {
+	/**
+		`font` describes the face the solver measured with. It is passed in
+		rather than read, because the kernel owns no files — but a page emitted
+		without it is a page whose text is measured by whatever the viewing
+		machine happens to have installed, and then the geometry the solver
+		resolved is not the geometry the page has.
+	**/
+	public static function emit(doc:Doc, ?font:Null<Face>):String {
 		final root = Lower.lower(doc);
 		final body = new StringBuf();
-		node(root, doc.state, null, "", 3, body);
+		// Derived fields are state the document computes rather than stores, and
+		// a page that renders `doc.state` raw prints an empty box where the total
+		// goes. The solver resolves against `App.initial`; so must this.
+		node(root, kernel.App.initial(doc), null, "", 3, body);
 
 		return '<!doctype html>\n'
 			+ '<html lang="en">\n'
@@ -28,7 +39,7 @@ class Html {
 			+ '\t<meta charset="utf-8">\n'
 			+ '\t<meta name="viewport" content="width=device-width, initial-scale=1">\n'
 			+ '\t<style>\n'
-			+ reset()
+			+ reset(font)
 			+ indent(rootRule(root) + "\n" + Css.sheet(root), 2)
 			+ '\t</style>\n'
 			+ '</head>\n'
@@ -38,10 +49,29 @@ class Html {
 			+ '</html>\n';
 	}
 
-	static function reset():String {
+	/**
+		`font-synthesis: none` is load-bearing, not cosmetic: the shipped face is
+		Regular alone, so a `font-weight: 600` heading would otherwise be smeared
+		bold by the browser — widening every glyph past what the solver measured.
+		The kernel renders one weight too, so refusing the fake is also the more
+		honest picture.
+	**/
+	static function reset(font:Null<Face>):String {
+		if (font == null)
+			return '\t\t*, *::before, *::after { box-sizing: border-box; }\n'
+				+ '\t\tbody { margin: 0; font-family: Inter, system-ui, sans-serif; }\n'
+				+ '\t\tbutton, input { font: inherit; }\n\n';
+
+		// The line box is stated, not re-derived. Left to itself the browser
+		// rounds a font's ascent and descent to whole pixels, so a 13px label is
+		// 15px tall where the solver says 15.73 — and that fraction is paid again
+		// by every line below it, which is how a long page slides out of true.
 		return '\t\t*, *::before, *::after { box-sizing: border-box; }\n'
-			+ '\t\tbody { margin: 0; font-family: Inter, system-ui, sans-serif; }\n'
-			+ '\t\tbutton, input { font: inherit; }\n\n';
+			+ '\t\t@font-face { font-family: Inter; font-style: normal; font-weight: 400;'
+			+ ' src: url(${font.uri}) format("woff2"); }\n'
+			+ '\t\tbody { margin: 0; font-family: Inter, system-ui, sans-serif; font-synthesis: none; }\n'
+			+ '\t\tbutton, input { font: inherit; }\n'
+			+ '\t\tspan { line-height: ${font.lineHeight}; }\n\n';
 	}
 
 	// -- tree ----------------------------------------------------------------

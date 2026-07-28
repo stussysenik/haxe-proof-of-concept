@@ -55,7 +55,7 @@ class Emit {
 	static function write(name:String, doc:Doc):Void {
 		final dir = 'dist/$name';
 		sys.FileSystem.createDirectory(dir);
-		sys.io.File.saveContent('$dir/index.html', Html.emit(doc));
+		sys.io.File.saveContent('$dir/index.html', Html.emit(doc, FONT));
 		sys.io.File.saveContent('$dir/App.svelte', Svelte.emit(doc));
 		// The document ships beside its outputs: the format is the asset, and an
 		// app you cannot re-open is a screenshot of one.
@@ -106,6 +106,17 @@ class Emit {
 		];
 		return haxe.Json.stringify({viewport: VIEWPORT, frames: out}, null, "\t");
 	}
+
+	/**
+		The face the atlas was baked from, inlined so the page stays one file.
+		Same font on both sides of the fidelity gate is the whole point: the
+		solver measures Inter from `inter.json`, the browser must not be left
+		measuring whatever the machine has instead.
+	**/
+	static final FONT:kernel.emit.Face = {
+		uri: "data:font/woff2;base64," + haxe.crypto.Base64.encode(sys.io.File.getBytes("web/atlas/inter-ascii.woff2")),
+		lineHeight: BmfAtlas.parse(sys.io.File.getContent("web/atlas/inter.json")).lineHeight()
+	};
 
 	static function measurer():AtlasMeasurer {
 		return new AtlasMeasurer(BmfAtlas.parse(sys.io.File.getContent("web/atlas/inter.json")));

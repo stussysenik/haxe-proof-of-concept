@@ -28,7 +28,7 @@ class Svelte {
 
 		return '<script>\n'
 			+ "\timport { dispatch } from './runtime.js';\n\n"
-			+ '\tlet state = $$state(${reindent(haxe.Json.stringify(doc.state, null, "\t"))});\n'
+			+ '\tlet state = $$state(${reindent(haxe.Json.stringify(kernel.App.initial(doc), null, "\t"))});\n'
 			+ '</script>\n\n'
 			+ markup.toString()
 			+ '\n<style>\n'

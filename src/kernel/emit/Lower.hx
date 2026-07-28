@@ -30,12 +30,16 @@ class Lower {
 	static function node(n:Node, ctx:Ctx):El {
 		return switch n {
 			case Frame(id, dir, gap, padding, sizing, style, children):
-				final kidCtx = dir.match(Stack) ? Layered : Flow;
+				final kidCtx = switch dir {
+					case Stack: Layered;
+					case Grid(_): Celled;
+					case _: Flow;
+				};
 				Elem("div", id, [], frameDecls(dir, gap, padding, sizing, style, ctx),
 					[for (c in children) node(c, kidCtx)]);
 
 			case Rect(id, sizing, style):
-				Elem("div", id, [], box(sizing, style, ctx), []);
+				Elem("div", id, [], box(sizing, style, ctx, false), []);
 
 			case Text(id, content, size, weight, color):
 				Elem("span", id, [], textDecls(size, weight, color, ctx), [
@@ -72,14 +76,14 @@ class Lower {
 			ds.push(d("gap", px(gap)));
 		if (pad.top != 0 || pad.right != 0 || pad.bottom != 0 || pad.left != 0)
 			ds.push(d("padding", '${px(pad.top)} ${px(pad.right)} ${px(pad.bottom)} ${px(pad.left)}'));
-		for (x in box(sizing, style, ctx))
+		for (x in box(sizing, style, ctx, true))
 			ds.push(x);
 		return ds;
 	}
 
 	static function textDecls(size:Float, weight:Int, color:Int, ctx:Ctx):Array<Decl> {
 		final ds = [d("font-size", px(size)), d("font-weight", Std.string(weight)), d("color", hex(color))];
-		place(ds, ctx);
+		place(ds, ctx, false);
 		return ds;
 	}
 
@@ -97,7 +101,7 @@ class Lower {
 			ds.push(d("height", px(Chrome.BUTTON_HEIGHT)));
 		for (x in sizingDecls(sizing))
 			ds.push(x);
-		place(ds, ctx);
+		place(ds, ctx, false);
 		return ds;
 	}
 
@@ -117,11 +121,11 @@ class Lower {
 			ds.push(d("height", px(Chrome.INPUT_HEIGHT)));
 		for (x in sizingDecls(sizing))
 			ds.push(x);
-		place(ds, ctx);
+		place(ds, ctx, false);
 		return ds;
 	}
 
-	static function box(sizing:Sizing, style:Style, ctx:Ctx):Array<Decl> {
+	static function box(sizing:Sizing, style:Style, ctx:Ctx, stretches:Bool):Array<Decl> {
 		final ds = sizingDecls(sizing);
 		if (style.fill != null)
 			ds.push(d("background", hex(style.fill)));
@@ -129,7 +133,7 @@ class Lower {
 			ds.push(d("border-radius", px(style.cornerRadius)));
 		if (style.borderWidth != null)
 			ds.push(d("border", '${px(style.borderWidth)} solid ${hex(style.borderColor == null ? 0 : style.borderColor)}'));
-		place(ds, ctx);
+		place(ds, ctx, stretches);
 		return ds;
 	}
 
@@ -155,15 +159,27 @@ class Lower {
 	}
 
 	/**
-		The child-side declarations. `flex-shrink:0` is not decoration: the
-		solver never shrinks a child that does not fit (overflow is visible, by
-		decision), and CSS shrinks by default. Without this the emitted page
-		disagrees with the layout the kernel resolved.
+		The child-side declarations — where the solver's rules about *other*
+		people's boxes get written down.
+
+		`flex-shrink:0`: the solver never shrinks a child that does not fit
+		(overflow is visible, by decision), and CSS shrinks by default.
+
+		`align-self:start`: the solver's cross-axis rule is that a **container
+		stretches** and a **leaf keeps its own size** (`Layout.crossSize`), while
+		CSS stretches every flex item alike. Without this a one-word label
+		measured at 28px wide is 888px wide in the page — the same pixels drawn,
+		but not the same box, and a canvas puts its handles on the box.
 	**/
-	static function place(ds:Array<Decl>, ctx:Ctx):Void {
+	static function place(ds:Array<Decl>, ctx:Ctx, stretches:Bool):Void {
 		switch ctx {
-			case Flow: ds.push(d("flex-shrink", "0"));
-			case Layered: ds.push(d("grid-area", "1 / 1"));
+			case Flow:
+				ds.push(d("flex-shrink", "0"));
+				if (!stretches)
+					ds.push(d("align-self", "start"));
+			case Celled:
+			case Layered:
+				ds.push(d("grid-area", "1 / 1"));
 		}
 	}
 
@@ -191,5 +207,6 @@ class Lower {
 /** How a node's parent arranges it — decides the child-side declarations. **/
 private enum Ctx {
 	Flow;
+	Celled;
 	Layered;
 }

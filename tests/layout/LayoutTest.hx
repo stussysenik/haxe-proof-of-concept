@@ -39,6 +39,28 @@ class LayoutTest extends Test {
 		return '${f.x},${f.y},${f.w},${f.h}';
 	}
 
+	// ── text ──────────────────────────────────────────────────────────────
+
+	/**
+		A binding that resolves to nothing must not reserve a line. This is a
+		fidelity rule as much as a layout one: CSS generates no line box for empty
+		inline content, so a solver that reserved one put every later sibling a
+		line height out of true — which is exactly what the browser caught in the
+		todo list's blank checkmark and instagram's unlit heart.
+	**/
+	function testEmptyTextHasNoBox() {
+		final fs = solve(frame("r", Column, 0, NO_PAD, cast {}, [Text("t", Lit(""), 15, 400, 0)]), 800, 600);
+		Assert.equals("0,0,0,0", box(byId(fs, "t")));
+	}
+
+	function testEmptyTextDoesNotDisplaceItsSiblings() {
+		final fs = solve(frame("r", Column, 0, NO_PAD, cast {}, [
+			Text("blank", Lit(""), 15, 400, 0),
+			rect("after", cast {height: 10.0})
+		]), 800, 600);
+		Assert.equals(0.0, byId(fs, "after").y, "the row below a blank label starts at the top");
+	}
+
 	// ── flow ──────────────────────────────────────────────────────────────
 
 	function testRootFillsTheViewport() {

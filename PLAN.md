@@ -82,15 +82,15 @@ Hard rules (the paradigms, enforced from day one):
 | M3 renderer | landed — WebGL2 SDF viewport, real MSDF text | `verify.sh m3` |
 | M6 native proof | folded into every gate already (hxcpp runs the full suite) | `verify.sh m3` |
 | M7 emit backends | landed — HTML + Svelte from one seam, IR unchanged | `verify.sh m7` |
-| fidelity gate | landed — structure gated, geometry reported | `verify.sh m7` |
+| fidelity gate | landed — structure **and geometry** gated to 0.5px | `verify.sh m7` |
 | M8 author-time canvas | landed — drag → IR edit → re-solve → re-emit | `verify.sh m8` |
 | publish | landed — five apps + the executable IR spec as a static site | `verify.sh publish` |
 
-`./scripts/verify.sh publish` — 1235 asserts, green on interp, node JS and hxcpp, plus
+`./scripts/verify.sh publish` — 1246 asserts, green on interp, node JS and hxcpp, plus
 one browser smoke that reads the drawing buffer back, an emit run that writes
 every fixture out as real source under `dist/`, and a fidelity pass in which the
-browser is checked against the solver — including `ledger-dragged`, the ledger
-after a real drag — and the assembly of `dist/` into a publishable site whose
+browser is checked against the solver to within half a pixel — including
+`ledger-dragged`, the ledger after a real drag — and the assembly of `dist/` into a publishable site whose
 every link must resolve.
 
 **Every milestone is landed.** What is left is the product, not the thesis.
@@ -115,9 +115,12 @@ two together is a stream of documents, not a milestone here.
   Svelte prove the seam; Vue/React/Angular are one small class each, built on
   demand, not speculatively.
 - **fidelity gate** *(landed)*. `scripts/fidelity.mjs` — the browser checked
-  against the kernel. Structure gated and green on all four fixtures; per-node
-  geometry reported. This is what makes the builder trustworthy rather than
-  merely pretty, so it landed before the builder rather than after.
+  against the kernel, structure **and** per-node geometry, gated at 0.5px and
+  worst-case 0.08px across all five apps. Gating the numbers rather than
+  printing them cost three real bugs: emitted pages named a font they did not
+  ship (one label sat 860px out), text stretched to fill its container where the
+  solver sized it to content, and empty bindings reserved a line the page never
+  drew. This is what makes the builder trustworthy rather than merely pretty.
 - **M8 — the author-time canvas** *(landed)*. Drag a frame → IR edit → re-solve
   → re-emit. It needed nothing new from the IR, as predicted: `kernel.ir.Write`
   gives `Parse` an inverse, `kernel.author.Edits` is a closed edit vocabulary,

@@ -13,10 +13,12 @@
 //   parents, siblings ordered and non-overlapping, declared gaps honoured) re-run
 //   against the real engine instead of against the solver.
 //
-//   GEOMETRY — a per-node diff against the solver's dump. Text-driven boxes are
-//   reported but not gated: the atlas measures Inter and the page falls back to
-//   whatever font the machine has, so a delta there is a font difference, not a
-//   layout bug. Everything the document sized explicitly is gated.
+//   GEOMETRY — a per-node diff against the solver's dump, gated to within a
+//   fraction of a pixel. This is only assertable because the emitted page ships
+//   the same face the solver measured with and states its own line height; left
+//   to the machine's fonts a text box drifted by hundreds of pixels and the
+//   number could only be reported. What a canvas promises is that the box you
+//   drag is the box that ships, and this is the sentence that checks it.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
@@ -32,6 +34,11 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "applic
 // Sub-pixel: CSS rounds, the solver does not. Anything above this is a real
 // disagreement rather than a rounding artefact.
 const TOL = 1.0;
+
+// Geometry is held far tighter than structure, because it can be: the browser
+// resolves lengths in 1/64px units, so everything left is quantisation and the
+// odd hundredth of an em. A real layout bug is never this small.
+const GEOM = 0.5;
 
 const server = createServer(async (req, res) => {
 	const rel = normalize(decodeURI(req.url.split("?")[0])).replace(/^(\.\.[/\\])+/, "");
@@ -58,6 +65,10 @@ for (const app of APPS) {
 
 	await page.goto(`${base}/${app}/index.html`, { waitUntil: "load" });
 
+	// The face is inlined as a data: URI, but it is still loaded asynchronously —
+	// measuring before it lands measures the fallback and proves nothing.
+	await page.evaluate(() => document.fonts.ready);
+
 	const measured = await page.evaluate(() => {
 		const out = [];
 		for (const el of document.querySelectorAll("[data-id]")) {
@@ -81,7 +92,6 @@ for (const app of APPS) {
 	await page.close();
 
 	const byId = new Map(measured.map((m) => [m.id, m]));
-	const kindOf = new Map(dump.frames.map((f) => [f.id, f.kind]));
 
 	// -- STRUCTURE (gated) ---------------------------------------------------
 
@@ -129,26 +139,31 @@ for (const app of APPS) {
 		}
 	}
 
-	// -- GEOMETRY (gated for explicit boxes, reported for text) --------------
+	// -- GEOMETRY (gated) ----------------------------------------------------
 
-	let worstGated = { id: null, d: 0 };
-	let worstText = { id: null, d: 0 };
+	let worst = { id: null, d: 0 };
 	for (const f of dump.frames) {
 		const m = byId.get(f.id);
 		if (!m) continue;
-		const d = Math.max(Math.abs(m.x - f.x), Math.abs(m.y - f.y), Math.abs(m.w - f.w), Math.abs(m.h - f.h));
-		// Text-driven boxes measure a font the page does not have; a container
-		// that sizes to text inherits that, so only leaves the document sized
-		// itself are held to the number.
-		const fontDriven = kindOf.get(f.id) === "text" || m.tag === "span";
-		const target = fontDriven ? worstText : worstGated;
-		if (d > target.d) { target.id = f.id; target.d = d; }
+		// The one asymmetry, and it is the document's own: the solver hands the
+		// root exactly the viewport, while the page is free to grow past it when
+		// the content is taller. Growing is allowed; falling short is not.
+		const root = f.id === dump.frames[0].id;
+		const dh = root && m.h > f.h ? 0 : Math.abs(m.h - f.h);
+		const d = Math.max(Math.abs(m.x - f.x), Math.abs(m.y - f.y), Math.abs(m.w - f.w), dh);
+		if (d > worst.d) { worst = { id: f.id, d }; }
+		if (d > GEOM) {
+			failures.push(
+				`${app}: "${f.id}" is ${d.toFixed(2)}px from the layout the solver resolved — ` +
+				`kernel ${fmt(f)}, browser ${fmt(m)}`
+			);
+		}
 	}
-	notes.push(
-		`${app}: ${dump.frames.length} frames — worst non-text delta ${worstGated.d.toFixed(2)}px` +
-		`${worstGated.id ? ` (${worstGated.id})` : ""}, worst text delta ${worstText.d.toFixed(2)}px` +
-		`${worstText.id ? ` (${worstText.id})` : ""}`
-	);
+	notes.push(`${app}: ${dump.frames.length} frames — worst delta ${worst.d.toFixed(2)}px${worst.id ? ` (${worst.id})` : ""}`);
+}
+
+function fmt(b) {
+	return `${b.x.toFixed(1)},${b.y.toFixed(1)} ${b.w.toFixed(1)}×${b.h.toFixed(1)}`;
 }
 
 await browser.close();
@@ -162,4 +177,4 @@ if (failures.length) {
 	if (failures.length > 40) console.error(`  … and ${failures.length - 40} more`);
 	process.exit(1);
 }
-console.log("fidelity ok — the browser agrees with the kernel on structure");
+console.log(`fidelity ok — the browser agrees with the kernel on structure and geometry to within ${GEOM}px`);

@@ -242,6 +242,49 @@ class EmitTest extends Test {
 		Assert.isTrue(out.indexOf("<style>") != -1);
 	}
 
+	// -- the page carries its own metrics -------------------------------------
+
+	/**
+		The three lines that make the geometry gate assertable. Without the face
+		the page measures whatever font the machine has; without the stated line
+		height the browser rounds a font's ascent to whole pixels and every line
+		below drifts; without `font-synthesis: none` a 600-weight heading is
+		smeared bold and every glyph in it widens past what the solver measured.
+	**/
+	function testHtmlShipsTheFaceItWasMeasuredWith() {
+		final out = Html.emit(doc("ledger"), {uri: "data:font/woff2;base64,AAA=", lineHeight: 1.21});
+		Assert.isTrue(out.indexOf("@font-face") != -1, "the page carries the face");
+		Assert.isTrue(out.indexOf("data:font/woff2;base64,AAA=") != -1, "inlined, so the page stays one file");
+		Assert.isTrue(out.indexOf("span { line-height: 1.21; }") != -1, "the line box is stated, not re-derived");
+		Assert.isTrue(out.indexOf("font-synthesis: none") != -1, "no faked weights to widen the text");
+	}
+
+	/** No face, no claim: a page that cannot guarantee metrics does not pretend to. **/
+	function testHtmlWithoutAFaceMakesNoFontClaim() {
+		final out = Html.emit(doc("ledger"));
+		Assert.isTrue(out.indexOf("@font-face") == -1);
+		Assert.isTrue(out.indexOf("line-height") == -1);
+	}
+
+	/**
+		Derived state is state the document computes rather than stores. The
+		solver resolves against `App.initial`, so a target that renders `doc.state`
+		raw prints an empty box where the ledger's total goes — and then disagrees
+		with its own layout by the height of one line.
+	**/
+	function testHtmlRendersDerivedState() {
+		final d = doc("ledger");
+		final total = kernel.state.Paths.get(kernel.App.initial(d), "total");
+		Assert.notNull(total, "the ledger derives a total");
+		Assert.isTrue(Html.emit(d).indexOf(Std.string(total)) != -1, "and the page prints it");
+	}
+
+	function testSvelteShipsDerivedStateInItsInitialValue() {
+		final d = doc("ledger");
+		final total = kernel.state.Paths.get(kernel.App.initial(d), "total");
+		Assert.isTrue(Svelte.emit(d).indexOf(Std.string(total)) != -1);
+	}
+
 	// -- every fixture, both targets -----------------------------------------
 
 	function testEveryFixtureEmitsOnBothTargets() {
