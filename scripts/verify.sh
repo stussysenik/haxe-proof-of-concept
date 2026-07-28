@@ -45,6 +45,13 @@ emit() {
 	done
 }
 
+# Does the browser lay out the emitted document the way the kernel says it does?
+# Structure is gated; per-node geometry is reported. See scripts/fidelity.mjs.
+fidelity() {
+	echo "== $m: layout fidelity (browser vs solver) =="
+	node scripts/fidelity.mjs
+}
+
 case "$m" in
 	m0 | m1 | m2 | m4 | m5) suite ;;
 	m3)
@@ -55,6 +62,7 @@ case "$m" in
 		suite
 		smoke
 		emit
+		fidelity
 		;;
 	*)
 		echo "unknown milestone: $m" >&2

@@ -24,7 +24,7 @@ class Svelte {
 	public static function emit(doc:Doc):String {
 		final root = Lower.lower(doc);
 		final markup = new StringBuf();
-		node(root, false, 0, markup);
+		node(root, false, "", 0, markup);
 
 		return '<script>\n'
 			+ "\timport { dispatch } from './runtime.js';\n\n"
@@ -32,17 +32,23 @@ class Svelte {
 			+ '</script>\n\n'
 			+ markup.toString()
 			+ '\n<style>\n'
+			+ rootRule(root)
+			+ "\n"
 			+ Css.sheet(root)
 			+ '</style>\n';
 	}
 
 	// -- tree ----------------------------------------------------------------
 
-	static function node(el:El, scoped:Bool, depth:Int, out:StringBuf):Void {
+	static function node(el:El, scoped:Bool, prefix:String, depth:Int, out:StringBuf):Void {
 		final pad = tabs(depth);
 		switch el {
 			case Elem(tag, id, attrs, _, kids):
-				out.add('$pad<$tag class="${Css.className(id)}" data-id="$id"');
+				// Inside a loop the instance id is only known at run time, so it
+				// becomes an expression. The class stays static — one rule per
+				// node, whatever the row.
+				final dataId = prefix == "" ? 'data-id="$id"' : 'data-id={`$prefix$id`}';
+				out.add('$pad<$tag class="${Css.className(id)}" $dataId');
 				for (a in attrs)
 					out.add(attr(a, scoped));
 
@@ -50,15 +56,15 @@ class Svelte {
 					out.add(' />\n');
 					return;
 				}
-				if (kids.length == 1 && !kids[0].match(Elem(_, _, _, _, _) | Repeat(_, _, _))) {
+				if (kids.length == 1 && !kids[0].match(Elem(_, _, _, _, _) | Repeat(_, _, _, _))) {
 					out.add('>');
-					node(kids[0], scoped, 0, out);
+					node(kids[0], scoped, prefix, 0, out);
 					out.add('</$tag>\n');
 					return;
 				}
 				out.add('>\n');
 				for (k in kids)
-					node(k, scoped, depth + 1, out);
+					node(k, scoped, prefix, depth + 1, out);
 				out.add('$pad</$tag>\n');
 
 			case Lit(text):
@@ -67,13 +73,13 @@ class Svelte {
 			case Interp(path):
 				out.add('{${expr(path, scoped)}}');
 
-			case Repeat(bind, itemVar, body):
+			case Repeat(id, bind, itemVar, body):
 				// The index is not decoration. The kernel reads an intent's
 				// `each` index back off the frame instance id (`rows[0]/…`);
 				// a component has no instance ids, so the loop must carry it
 				// or every row's intent would target row zero.
 				out.add('$pad{#each ${expr(bind, scoped)} as $itemVar, $INDEX}\n');
-				node(body, true, depth + 1, out);
+				node(body, true, '$prefix$id[$${$INDEX}]/', depth + 1, out);
 				out.add('$pad{/each}\n');
 		}
 	}
@@ -111,6 +117,18 @@ class Svelte {
 		if (scoped && (path == "item" || StringTools.startsWith(path, "item.")))
 			return path;
 		return 'state.$path';
+	}
+
+	/**
+		The solver gives the root the whole viewport; CSS would let it size to its
+		content instead. Without this the emitted page is shorter than the layout
+		the kernel resolved, and every fidelity number inherits the difference.
+	**/
+	static function rootRule(root:El):String {
+		return switch root {
+			case Elem(_, id, _, _, _): '.${Css.className(id)} { min-height: 100vh; }\n';
+			case _: "";
+		}
 	}
 
 	static function tabs(n:Int):String {

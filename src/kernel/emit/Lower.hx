@@ -54,7 +54,7 @@ class Lower {
 			case Each(id, bind, template):
 				// The loop survives lowering. Unrolling it here would silently
 				// degrade every framework target to static markup.
-				Repeat(bind, "item", node(template, ctx));
+				Repeat(id, bind, "item", node(template, ctx));
 		}
 	}
 

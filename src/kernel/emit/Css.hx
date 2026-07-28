@@ -48,7 +48,7 @@ class Css {
 				for (k in kids)
 					collect(k, seen, out);
 
-			case Repeat(_, _, body):
+			case Repeat(_, _, _, body):
 				collect(body, seen, out);
 
 			case Lit(_) | Interp(_):

@@ -20,7 +20,7 @@ class Html {
 	public static function emit(doc:Doc):String {
 		final root = Lower.lower(doc);
 		final body = new StringBuf();
-		node(root, doc.state, null, 3, body);
+		node(root, doc.state, null, "", 3, body);
 
 		return '<!doctype html>\n'
 			+ '<html lang="en">\n'
@@ -29,7 +29,7 @@ class Html {
 			+ '\t<meta name="viewport" content="width=device-width, initial-scale=1">\n'
 			+ '\t<style>\n'
 			+ reset()
-			+ indent(Css.sheet(root), 2)
+			+ indent(rootRule(root) + "\n" + Css.sheet(root), 2)
 			+ '\t</style>\n'
 			+ '</head>\n'
 			+ '<body>\n'
@@ -51,11 +51,12 @@ class Html {
 		only context the walk carries, which is what keeps this a fold rather
 		than an interpreter.
 	**/
-	static function node(el:El, state:Dynamic, scope:Dynamic, depth:Int, out:StringBuf):Void {
+	static function node(el:El, state:Dynamic, scope:Dynamic, prefix:String, depth:Int, out:StringBuf):Void {
 		final pad = tabs(depth);
 		switch el {
 			case Elem(tag, id, attrs, _, kids):
-				out.add('$pad<$tag class="${Css.className(id)}" data-id="$id"');
+				// The class is the node's identity, the `data-id` the instance's.
+				out.add('$pad<$tag class="${Css.className(id)}" data-id="$prefix$id"');
 				for (a in attrs)
 					out.add(attr(a, state, scope));
 
@@ -65,15 +66,15 @@ class Html {
 				}
 				// A leaf holding only text stays on one line; that is how the
 				// markup would have been written by hand.
-				if (kids.length == 1 && !kids[0].match(Elem(_, _, _, _, _) | Repeat(_, _, _))) {
+				if (kids.length == 1 && !kids[0].match(Elem(_, _, _, _, _) | Repeat(_, _, _, _))) {
 					out.add('>');
-					node(kids[0], state, scope, 0, out);
+					node(kids[0], state, scope, prefix, 0, out);
 					out.add('</$tag>\n');
 					return;
 				}
 				out.add('>\n');
 				for (k in kids)
-					node(k, state, scope, depth + 1, out);
+					node(k, state, scope, prefix, depth + 1, out);
 				out.add('$pad</$tag>\n');
 
 			case Lit(text):
@@ -82,12 +83,13 @@ class Html {
 			case Interp(path):
 				out.add(escape(str(resolve(path, state, scope))));
 
-			case Repeat(bind, _, body):
+			case Repeat(id, bind, _, body):
 				final items:Dynamic = resolve(bind, state, scope);
 				if (!Std.isOfType(items, Array))
 					return;
-				for (item in (cast items : Array<Dynamic>))
-					node(body, state, item, depth, out);
+				final list = (cast items : Array<Dynamic>);
+				for (i in 0...list.length)
+					node(body, state, list[i], '$prefix$id[$i]/', depth, out);
 		}
 	}
 
@@ -140,6 +142,18 @@ class Html {
 		out = StringTools.replace(out, "<", "&lt;");
 		out = StringTools.replace(out, ">", "&gt;");
 		return StringTools.replace(out, '"', "&quot;");
+	}
+
+	/**
+		The solver gives the root the whole viewport; CSS would let it size to its
+		content instead. Without this the emitted page is shorter than the layout
+		the kernel resolved, and every fidelity number inherits the difference.
+	**/
+	static function rootRule(root:El):String {
+		return switch root {
+			case Elem(_, id, _, _, _): '.${Css.className(id)} { min-height: 100vh; }\n';
+			case _: "";
+		}
 	}
 
 	static function tabs(n:Int):String {

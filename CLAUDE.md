@@ -1,7 +1,16 @@
 # Matrix Canvas Kernel — agent rules for this repo
 
-One project. `PLAN.md` is the roadmap (M0–M6); `openspec/` is how each milestone
-lands; `scripts/verify.sh mN` (exit 0) is the **only** definition of done.
+One project. `PLAN.md` is the roadmap and holds the frozen 1.0.0 sentence;
+`scripts/verify.sh mN` (exit 0) is the **only** definition of done.
+
+**Build mode (from 2026-07-28).** Every milestone M0–M7 is landed and the
+protocol's nuances are settled, so the `openspec/changes/{proposal,design,tasks}`
+triad is retired — it was scaffolding for deciding *what* to build, and that is
+decided. Build directly. Two things survive because they are load-bearing rather
+than ceremonial: the **verify gate** (a milestone is not done until
+`scripts/verify.sh` exits 0) and a **line in `docs/DECISIONS.md`** for anything
+that touches the IR contract or a load-bearing architectural choice. Everything
+already in `openspec/archive/` stays as the record of how the protocol got here.
 
 ## Product north star
 
@@ -13,16 +22,25 @@ tokens. Sibling system: `~/Desktop/ir-experiment` (Nim, through M9) proves the
 same protocol with a DOM renderer + LLM gen loop; the two share the **protocol,
 not code**. Nothing in this kernel may special-case any particular app.
 
-## The milestone loop (repeat until M6)
+## The build loop
 
-1. Pick the next milestone from `PLAN.md`. Scaffold
-   `openspec/changes/mN-<slug>/{proposal.md,design.md,tasks.md}` if absent
-   (m1 is already scaffolded — start there).
-2. Implement failing-test-first, in small verified steps. Tick tasks as you go.
+1. Pick the next thing from `PLAN.md`'s remaining sequence.
+2. Implement failing-test-first, in small verified steps.
 3. `scripts/verify.sh mN` must exit 0 — it runs milestone N plus all earlier gates.
-4. Record any IR-contract decision as a line in `docs/DECISIONS.md`.
-5. Commit as one milestone land (`mN: <what it proved>`), then move the change
-   dir to `openspec/archive/`.
+4. Record any IR-contract or architectural decision as a line in `docs/DECISIONS.md`.
+5. Commit as one land (`mN: <what it proved>`).
+
+## Scope discipline
+
+1.0.0 is frozen at one sentence in `PLAN.md`. The project's failure mode is
+scope drift, not missing capability — every new direction that arrives is
+individually reasonable, which is what makes it dangerous.
+
+When a new direction comes up mid-session: **do not add a milestone.** Price it
+against the existing seam (most new output targets are one class, ~80 lines),
+say so plainly, and write it as a deferral line in `docs/DECISIONS.md` with the
+trigger that unblocks it. Push back on scope growth even when the idea is good —
+especially then.
 
 ## Hard rules
 

@@ -142,3 +142,28 @@ architectural choice. Newest last.
   when the author-time canvas needs "keep this 16pt from that edge", and then as
   an *author-time* solver compiling to IR, never in the render path. WebGPU,
   native shells, Flash/games — no trigger yet.
+- 2026-07-28 — Emitted `data-id` carries the *instance* id (`items[0]/item.title`,
+  the kernel's own namespacing); the CSS class carries the *node* id. Found by
+  designing the fidelity gate: without it every emitted row shared one identity
+  and no canvas could tell row 2 from row 0. `El.Repeat` gained the `each` node's
+  id to make it expressible; a framework target builds the prefix at run time
+  from its loop index.
+- 2026-07-28 — The emitted root gets `min-height: 100vh`. The solver hands the
+  root the whole viewport; CSS would size it to content, and every geometry
+  number downstream inherits that difference.
+- 2026-07-28 — **Layout fidelity is a gate** (`scripts/fidelity.mjs`), and it is
+  split by what it can honestly claim. *Structure* — every solved frame present
+  in the page, children starting inside parents, flow siblings ordered and
+  non-overlapping, declared gaps honoured — is measured entirely in the browser,
+  so it is font-independent and gated hard. *Per-node geometry* is diffed against
+  the solver's dump and **reported, not gated**, because the atlas measures Inter
+  and the page falls back to whatever font the machine has. These are the
+  solver's own M2 property tests re-asked of the real engine, which is what makes
+  an author-time canvas trustworthy rather than merely pretty.
+- 2026-07-28 — Every remaining geometry delta traces to one cause: the emitted
+  page does not ship the font the atlas measured. Spacer widths, right-aligned
+  text and content-driven root height are all downstream of text width.
+  **Trigger to close it:** ship Inter as woff2 alongside the emitted page with an
+  `@font-face`, then the geometry half of the gate can tighten to ~1px and be
+  gated like structure. Until then the numbers are reported honestly rather than
+  tuned to pass.

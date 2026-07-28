@@ -45,6 +45,12 @@ enum El {
 	/** Text read from a state path at run time. **/
 	Interp(path:String);
 
-	/** `body` instantiated once per item of the array at `bind`. **/
-	Repeat(bind:String, itemVar:String, body:El);
+	/**
+		`body` instantiated once per item of the array at `bind`. `id` is the
+		`each` node's own id, and it is load-bearing: the kernel namespaces
+		instances as `items[0]/item.title`, so a target must reproduce that
+		prefix or every emitted row collapses onto one identity and the canvas
+		cannot tell row 2 from row 0.
+	**/
+	Repeat(id:String, bind:String, itemVar:String, body:El);
 }

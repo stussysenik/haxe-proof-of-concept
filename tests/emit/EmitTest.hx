@@ -41,7 +41,7 @@ class EmitTest extends Test {
 
 	static function findRepeat(el:El):Null<El> {
 		return switch el {
-			case Repeat(_, _, _): el;
+			case Repeat(_, _, _, _): el;
 			case Elem(_, _, _, _, kids):
 				for (k in kids) {
 					final hit = findRepeat(k);
@@ -57,7 +57,7 @@ class EmitTest extends Test {
 		return switch el {
 			case null: false;
 			case Interp(_): true;
-			case Repeat(_, _, body): hasInterp(body);
+			case Repeat(_, _, _, body): hasInterp(body);
 			case Elem(_, _, _, _, kids): Lambda.exists(kids, hasInterp);
 			case Lit(_): false;
 		}
@@ -103,7 +103,7 @@ class EmitTest extends Test {
 					}
 					null;
 				}
-			case Repeat(_, _, body): declsOf(body, id);
+			case Repeat(_, _, _, body): declsOf(body, id);
 			case Lit(_) | Interp(_): null;
 		}
 	}
@@ -121,7 +121,7 @@ class EmitTest extends Test {
 					}
 					null;
 				}
-			case Repeat(_, _, body): firstGrid(body);
+			case Repeat(_, _, _, body): firstGrid(body);
 			case Lit(_) | Interp(_): null;
 		}
 	}
@@ -160,7 +160,11 @@ class EmitTest extends Test {
 	function testHtmlUnrollsEachAgainstState() {
 		final d = doc("todo");
 		final rows:Array<Dynamic> = kernel.state.Paths.get(d.state, "todos");
-		Assert.equals(rows.length, count(Html.emit(d), 'data-id="item"'));
+		// Namespaced per instance, exactly as the kernel names frames.
+		final out = Html.emit(d);
+		Assert.equals(rows.length, count(out, '/item"'), "one row container per item");
+		Assert.isTrue(out.indexOf('data-id="items[0]/item.title"') != -1);
+		Assert.isTrue(out.indexOf('data-id="items[1]/item.title"') != -1);
 	}
 
 	function testHtmlResolvesBinds() {
@@ -222,6 +226,14 @@ class EmitTest extends Test {
 		final out = Svelte.emit(doc("todo"));
 		Assert.isTrue(out.indexOf("{#each state.todos as item, i}") != -1);
 		Assert.isTrue(out.indexOf("dispatch(state, 'removeAt', { target: 'todos', index: i })") != -1);
+	}
+
+	/**
+		Row identity must survive into either output or the canvas cannot tell
+		row 2 from row 0 — the same reason the loop carries its index.
+	**/
+	function testSvelteNamespacesRowIdsAtRunTime() {
+		Assert.isTrue(Svelte.emit(doc("todo")).indexOf("data-id={`items[${i}]/item.title`}") != -1);
 	}
 
 	function testSvelteShipsItsStateAndStyles() {
