@@ -720,3 +720,26 @@ architectural choice. Newest last.
   cross the line. **The general rule this bought:** a gate that only ever prints
   pass or fail hides its own margin, and a margin that is invisible is a
   regression scheduled for a future session that will blame the wrong change.
+
+- 2026-07-28 — **The generator's repair loop now follows the evidence: two
+  repairs, then resample.** `docs/RESEARCH.md` §1 left two corrections pending
+  and both are applied. **(1)** The header of `scripts/gen.mjs` claimed a
+  constrained grammar "cannot express recursion." That is false in general — a
+  frame containing frames is a textbook CFG and CFG-based decoders execute it —
+  so the comment now states the true, narrower reasons: JSON-*Schema* mode is
+  depth-capped and `$ref`-fragile, and masked decoding carries a measured
+  quality cost (Park et al., NeurIPS 2024; Tam et al., EMNLP 2024). The decision
+  it defended was right; the reason given for it was not, and a false rationale
+  in a load-bearing comment is worse than none, because the next session builds
+  on it. **(2)** `ATTEMPTS = 5` was unpriced folklore. It is now `SAMPLES = 2 ×
+  (1 + REPAIRS = 2)`: two repairs against one transcript, then the transcript is
+  discarded and the model is asked again from scratch, because an independent
+  sample is not carrying the refused document in its context (Olausson et al.,
+  ICLR 2024). Roughly the same call budget, spent where the evidence points.
+  **Verified without the network.** `URL_CHAT` now honours `$CEREBRAS_URL`, so
+  the loop was driven against a stub serving scripted refusals: the transcript
+  grows 2 → 4 → 6 messages across the repairs and resets to 2 on the resample,
+  and exhaustion exits non-zero naming the last pathed refusal. The referee in
+  that run was the real `tools/Check.hx`. Control flow is the part of a generator
+  that has bugs in it and the part a paid endpoint makes untestable; one env var
+  buys it back.
