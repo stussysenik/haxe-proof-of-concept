@@ -81,6 +81,18 @@ canvas() {
 	node scripts/canvas.mjs
 }
 
+# The studio, driven the way a person drives it: pick a template in the library,
+# watch it, edit it, go back. The semantics are already gated on three targets by
+# `tests/studio/StudioTest.hx` — the pose is a state field, the transition is the
+# M5 morph, the store crosses it. This proves the surface is wired to them: that
+# the rail's buttons are ordinary buttons, that the document opened into the
+# chrome's hole is a second solve rather than a picture, and that a tap inside the
+# hole belongs to the document in the hole.
+studio() {
+	echo "== $m: the studio (scripted navigation) =="
+	node scripts/studio.mjs
+}
+
 # Does the browser lay out the emitted document the way the kernel says it does?
 # Structure and per-node geometry are both gated. See scripts/fidelity.mjs.
 fidelity() {
@@ -121,10 +133,19 @@ case "$m" in
 		emit
 		fidelity
 		;;
+	studio)
+		suite
+		smoke
+		studio
+		emit
+		theme
+		fidelity
+		;;
 	publish)
 		suite
 		smoke
 		canvas
+		studio
 		generated
 		emit
 		theme

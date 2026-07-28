@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 # Assembles the macOS shell into bin/MatrixCanvas.app.
 #
-# It bundles the canvas (`web/`) and the template library (`fixtures/*.ir.json`,
-# plus the two derived documents `dist/` holds). The app has no server and no
-# network: a template is a document read off disk and handed to the canvas.
+# It bundles the canvas (`web/`) and every document (`fixtures/*.ir.json`, plus
+# the two derived documents `dist/` holds) so "Open Document…" can reach them.
+# The *library* is no longer a list in the shell — it is a pose of the studio,
+# drawn by the kernel from `fixtures/studio-library.ir.json`. These files are what
+# the menu opens, not what the rail is made of.
+# The app has no server and no network: a document is read off disk and handed to
+# the canvas through `kernel.open`.
 # Run `scripts/verify.sh publish` first: this script ships those outputs, it
 # does not check them. The gate stays the gate.
 set -euo pipefail

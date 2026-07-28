@@ -35,6 +35,14 @@
 --resource themes/terminal.json@theme-terminal
 --resource fixtures/theme-repaint.json@theme-repaint
 
+# The application's own chrome, one document per pose. They are fixtures for the
+# same reason every app is: the tool is written in its own IR, so the tool is
+# gated by the instrument that gates the apps.
+--resource fixtures/studio-library.ir.json@studio-library
+--resource fixtures/studio-demo.ir.json@studio-demo
+--resource fixtures/studio-editor.ir.json@studio-editor
+--resource themes/studio.json@theme-studio
+
 # The spec is a fixture too: every JSON block in it is run through the real
 # parser by tests/ir/SpecTest.hx, so a published format cannot drift.
 --resource docs/IR.md@ir-spec

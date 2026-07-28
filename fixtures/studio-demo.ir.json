@@ -1,0 +1,297 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "studio",
+    "role": "surface.page",
+    "dir": "column",
+    "gap": 12,
+    "padding": {
+      "top": 14,
+      "right": 14,
+      "bottom": 14,
+      "left": 14
+    },
+    "children": [
+      {
+        "type": "frame",
+        "id": "studio.head",
+        "dir": "row",
+        "gap": 10,
+        "children": [
+          {
+            "type": "text",
+            "id": "studio.head.title",
+            "role": "text.title",
+            "content": "Matrix Canvas"
+          },
+          {
+            "type": "text",
+            "id": "studio.head.pose",
+            "role": "text.caption",
+            "content": {
+              "$bind": "pose"
+            }
+          },
+          {
+            "type": "frame",
+            "id": "studio.head.spacer",
+            "dir": "column",
+            "sizing": {
+              "flexGrow": 1
+            },
+            "children": []
+          },
+          {
+            "type": "text",
+            "id": "studio.head.opened",
+            "role": "text.body",
+            "content": {
+              "$bind": "opened.title"
+            }
+          }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "studio.stage",
+        "role": "surface.sunken",
+        "dir": "column",
+        "gap": 10,
+        "padding": {
+          "top": 12,
+          "right": 12,
+          "bottom": 12,
+          "left": 12
+        },
+        "sizing": {
+          "flexGrow": 1
+        },
+        "children": [
+          {
+            "type": "frame",
+            "id": "studio.stage.caption",
+            "dir": "row",
+            "gap": 8,
+            "children": [
+              {
+                "type": "text",
+                "id": "studio.stage.caption.title",
+                "role": "text.heading",
+                "content": {
+                  "$bind": "opened.title"
+                }
+              },
+              {
+                "type": "text",
+                "id": "studio.stage.caption.note",
+                "role": "text.caption",
+                "content": {
+                  "$bind": "opened.note"
+                }
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "studio.stage.hole",
+            "role": "surface.raised",
+            "dir": "column",
+            "sizing": {
+              "flexGrow": 1
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "studio.rail",
+        "role": "surface.rail",
+        "dir": "row",
+        "gap": 8,
+        "padding": {
+          "top": 10,
+          "right": 12,
+          "bottom": 10,
+          "left": 12
+        },
+        "children": [
+          {
+            "type": "text",
+            "id": "studio.rail.label",
+            "role": "text.caption",
+            "content": "ops"
+          },
+          {
+            "type": "text",
+            "id": "studio.rail.ops",
+            "role": "text.body",
+            "content": {
+              "$bind": "commandCount"
+            }
+          },
+          {
+            "type": "text",
+            "id": "studio.rail.templatesLabel",
+            "role": "text.caption",
+            "content": "templates"
+          },
+          {
+            "type": "text",
+            "id": "studio.rail.templates",
+            "role": "text.body",
+            "content": {
+              "$bind": "templateCount"
+            }
+          },
+          {
+            "type": "frame",
+            "id": "studio.rail.spacer",
+            "dir": "column",
+            "sizing": {
+              "flexGrow": 1
+            },
+            "children": []
+          },
+          {
+            "type": "button",
+            "id": "studio.rail.library",
+            "label": "Library",
+            "action": {
+              "intent": "set",
+              "target": "pose",
+              "value": "library"
+            }
+          },
+          {
+            "type": "button",
+            "id": "studio.rail.demo",
+            "label": "Demo",
+            "action": {
+              "intent": "set",
+              "target": "pose",
+              "value": "demo"
+            }
+          },
+          {
+            "type": "button",
+            "id": "studio.rail.editor",
+            "label": "Editor",
+            "action": {
+              "intent": "set",
+              "target": "pose",
+              "value": "editor"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "pose": "library",
+    "opened": {
+      "id": "ledger",
+      "title": "Records ledger",
+      "note": "the CRUD scenario, every op in one document"
+    },
+    "templates": [
+      {
+        "id": "ledger",
+        "title": "Records ledger",
+        "note": "every op in one document"
+      },
+      {
+        "id": "ledger-editorial",
+        "title": "Ledger, editorial",
+        "note": "same state, a different document"
+      },
+      {
+        "id": "todo",
+        "title": "Todo",
+        "note": "the ledger reshaped"
+      },
+      {
+        "id": "instagram",
+        "title": "Instagram",
+        "note": "media grid under aspect ratio"
+      },
+      {
+        "id": "trello",
+        "title": "Product board",
+        "note": "written from one sentence"
+      },
+      {
+        "id": "invoices",
+        "title": "Invoices",
+        "note": "one collection, three statuses"
+      }
+    ],
+    "commands": [
+      {
+        "name": "append",
+        "kind": "op"
+      },
+      {
+        "name": "removeAt",
+        "kind": "op"
+      },
+      {
+        "name": "replaceAt",
+        "kind": "op"
+      },
+      {
+        "name": "loadAt",
+        "kind": "op"
+      },
+      {
+        "name": "set",
+        "kind": "op"
+      },
+      {
+        "name": "setAt",
+        "kind": "op"
+      },
+      {
+        "name": "clear",
+        "kind": "op"
+      },
+      {
+        "name": "Move",
+        "kind": "edit"
+      },
+      {
+        "name": "Resize",
+        "kind": "edit"
+      },
+      {
+        "name": "SetGap",
+        "kind": "edit"
+      },
+      {
+        "name": "SetPadding",
+        "kind": "edit"
+      },
+      {
+        "name": "Insert",
+        "kind": "edit"
+      },
+      {
+        "name": "Delete",
+        "kind": "edit"
+      }
+    ]
+  },
+  "derived": [
+    {
+      "key": "templateCount",
+      "op": "count",
+      "of": "templates"
+    },
+    {
+      "key": "commandCount",
+      "op": "count",
+      "of": "commands"
+    }
+  ]
+}

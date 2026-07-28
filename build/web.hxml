@@ -7,4 +7,16 @@
 --resource fixtures/instagram.ir.json@instagram
 --resource fixtures/ledger.ir.json@ledger
 --resource fixtures/todo.ir.json@todo
+
+# The studio: three poses, one theme, and every template the library offers —
+# because the library opens a document, and a template it cannot reach is a
+# button that lies.
+--resource fixtures/studio-library.ir.json@studio-library
+--resource fixtures/studio-demo.ir.json@studio-demo
+--resource fixtures/studio-editor.ir.json@studio-editor
+--resource themes/studio.json@theme-studio
+--resource fixtures/ledger-editorial.ir.json@ledger-editorial
+--resource fixtures/trello.ir.json@trello
+--resource fixtures/invoices.ir.json@invoices
+
 --resource web/atlas/inter.json@atlas-inter

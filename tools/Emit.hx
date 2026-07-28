@@ -60,7 +60,16 @@ class Emit {
 		// renderer — the themes resolve before the solver ever runs.
 		for (t in THEMES)
 			write('board-$t', themed("board", t));
+
+		// The application's own chrome, emitted as apps. Nothing about the studio
+		// is exempt from the instrument that gates the fixtures: if the tool were
+		// not a document it could not appear in this list at all, and the fact
+		// that it does is the whole of `docs/STUDIO.md` rule 5.
+		for (p in POSES)
+			write('studio-$p', themed('studio-$p', "studio"));
 	}
+
+	static final POSES = ["library", "demo", "editor"];
 
 	static final THEMES = ["default", "editorial", "terminal"];
 

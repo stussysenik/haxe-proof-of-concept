@@ -89,15 +89,20 @@ Hard rules (the paradigms, enforced from day one):
 | studio 1–3: themes | landed — `app = document × theme`, one board, three themes | `verify.sh theme` |
 | macOS app | landed — one window, one canvas, a template rail; `scripts/mac.sh` | `verify.sh publish` |
 | `where` on derivations | landed — one collection, three statuses, two totals moving apart | `verify.sh publish` |
+| studio 4–5: the tool is a document | landed — chrome as IR, navigation as morph, the Swift down to 143 lines | `verify.sh studio` |
 
-`./scripts/verify.sh publish` — 1756 asserts, green on interp, node JS and hxcpp, plus
-one browser smoke that reads the drawing buffer back, an emit run that writes
-every fixture out as real source under `dist/`, and a fidelity pass in which the
-browser is checked against the solver to within half a pixel — including
-`ledger-dragged`, the ledger after a real drag — and the assembly of `dist/` into a publishable site whose
-every link must resolve.
+`./scripts/verify.sh publish` — 1825 asserts, green on interp, node JS and hxcpp, plus
+one browser smoke that reads the drawing buffer back, a scripted drag, a scripted
+navigation of the studio itself, an emit run that writes every fixture out as real
+source under `dist/`, and a fidelity pass in which the browser is checked against
+the solver to within half a pixel — including `ledger-dragged`, the ledger after a
+real drag, and the tool's own three chrome documents — and the assembly of `dist/`
+into a publishable site of **fourteen apps** whose every link must resolve.
 
-**Every milestone is landed.** What is left is the product, not the thesis.
+**Every milestone is landed.** What is left is the product, not the thesis — and
+as of 2026-07-29 the product is a tool written in its own IR. One item of the
+sequence remains open: **studio step 6, the HaxeUI export target** (`docs/STUDIO.md`),
+one class behind the M7 seam, gated on structure and never on geometry.
 
 ## 1.0.0 — frozen
 
@@ -135,9 +140,20 @@ documents rather than a milestone.
   rewritten in roles and is byte-identical to the hand-authored one under
   `themes/default.json`; three themed boards ship in `dist/` from that single
   document, gated to the same half-pixel as every other app. The theme morph
-  needed no code — both sides are the same document, so every id pairs. What is
-  left of the studio is the application session: steps 4–5 (the chrome as
-  documents, navigation as morph) and step 6 (the HaxeUI export).
+  needed no code — both sides are the same document, so every id pairs.
+  **Steps 4–5 landed on 2026-07-29** and they are the session where the tool
+  stopped being a test harness. The chrome is three documents — a pose each for
+  library, demo and editor — sharing one state and most of their node ids, emitted
+  and fidelity-gated in `dist/` beside the eleven apps. Navigation cost **no new
+  op, no new node type and no IR change**: the pose is a field of the state
+  (`state.pose`, written by `set`), so the pose document is derived rather than
+  chosen and the transition is the M5 interpolator over two solves of one store.
+  `kernel.studio.Compose` then places the document you opened *into* the chrome's
+  hole — two documents, one array of frames, one draw, still no nesting in the IR —
+  so compressing the hole re-solves the app inside it. The macOS shell lost every
+  widget it had (235 → 143 lines: a window, a menu, file access) because the rail
+  it used to draw is now a document. What is left of the studio is step 6, the
+  HaxeUI export.
 - **M7 — emit backends** *(landed)*. One document, arbitrary output. HTML and
   Svelte prove the seam; Vue/React/Angular are one small class each, built on
   demand, not speculatively.

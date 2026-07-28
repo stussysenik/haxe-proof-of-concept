@@ -743,3 +743,85 @@ architectural choice. Newest last.
   that run was the real `tools/Check.hx`. Control flow is the part of a generator
   that has bugs in it and the part a paid endpoint makes untestable; one env var
   buys it back.
+
+- 2026-07-29 — **Navigation is a field of the state, so there is no router.**
+  Studio steps 4–5 landed and the mechanism is smaller than the spec's own
+  vocabulary suggested. The application's chrome is three documents — one per
+  **pose** (`fixtures/studio-{library,demo,editor}.ir.json`) — that share their
+  state and their derivations and most of their node ids. Which pose is live is
+  not a variable any class owns: it is `state.pose`, written by the same `set` op
+  every app uses, so **the pose document is derived from the state rather than
+  chosen beside it**. Three consequences fall out and none of them is code: a rail
+  button is an ordinary `Button` firing an ordinary intent; the document that
+  follows is a map lookup; the transition is `Morph.at` over two solves of the one
+  store, which the kernel has owned since M5. **Zero new ops, zero new node
+  types, zero IR changes** — `kernel.studio.Session` is 130 lines of which the
+  load-bearing part is one function, `settle`, and `Vocabulary.OPS` is untouched.
+  The one non-obvious rule is in `settle`: the transition is measured from the
+  document *on screen* to the one the state now asks for, not from the one the
+  incoming store happens to carry. That distinction is the whole of undo — history
+  restores state and document together, so an undo across a transition would
+  otherwise arrive already aligned and read as a cut instead of playing backwards.
+
+- 2026-07-29 — **`Store.retarget`: a document swap that remembers nothing.**
+  `withDoc` is the author-time swap and it records history, because a drag is an
+  edit. A pose change is not: the change was already recorded when the state
+  field was written, and remembering the document as well makes one ⌘Z walk
+  backwards through a transition nobody made. `retarget` is the same swap without
+  the history entry, and the invariant that justifies it is stated where it is
+  enforced (`Session.settle`): `doc == poses[state.pose]`, always, on every entry
+  point.
+
+- 2026-07-29 — **The hole: two documents, one frame, and still no nesting in the
+  IR.** The studio's demo and editor poses leave an ordinary `Frame` whose id the
+  shell knows (`studio.stage.hole`). The document being worked on is solved at the
+  size of that hole and *translated into it* — `kernel.studio.Compose`, 60 lines,
+  renderer-blind. This is deliberately **not** a node type. An app is not a child
+  of the chrome, the chrome cannot address it, and neither document knows the
+  other exists; placing a document is addition over resolved geometry, which works
+  for exactly the reason the morph works. Ids are namespaced with the same `/` the
+  kernel already uses for `each` instances, and that prefix is the whole of the
+  routing rule: a tap whose id starts with `app/` belongs to the document in the
+  hole, everything else to the chrome. Composition happens *after* the morph, so a
+  transition compresses the hole and the document inside re-solves into it — which
+  is the moment the surface stops being a picture of a tool.
+
+- 2026-07-29 — **Rule 4 of `docs/STUDIO.md` moved the vocabulary off the rail.**
+  The spec said the bottom rail holds everything the application can do. Written
+  out, that is 7 ops + 6 edits = 13 labels in a row, and at a 1000px viewport they
+  overflow the rail — which the fidelity gate correctly refuses (a child that
+  starts outside its parent). Making them fit means a grid whose cells are
+  narrower than their own min-content, and CSS grid will not shrink below
+  min-content while the solver will: a divergence by construction. So the rail
+  keeps navigation and the counts (`7 ops · 6 templates`, bound to derivations),
+  and the **inspector column** in the editor pose lists all thirteen verbs in
+  full — a column never overflows horizontally, and the inspector is where an
+  author actually reads them. The rule's intent is intact: the command surface is
+  still shown in full, still because the vocabulary is closed. `docs/STUDIO.md`
+  rule 4 is edited to say so rather than left to be discovered.
+
+- 2026-07-29 — **A document may only use characters the face can measure.**
+  Authoring the studio's own chrome introduced an em dash into a bound string and
+  the fidelity gate failed at 9.69px against a 0.5px tolerance — the solver
+  measured a glyph the ASCII atlas does not carry while the browser fell back to
+  a different face for that one character. The fixture was rewritten in ASCII.
+  This is the fifth real bug the fidelity gate has caught and the second found by
+  a *new document* rather than by new code, which is the argument for keeping the
+  tool inside the same gate as the apps. **Deferred, with a trigger:** the parser
+  does not yet refuse a document whose text the measurer cannot resolve. It
+  should, and the error has an obvious path and reason — but a non-ASCII document
+  is a font-pipeline question (`PLAN.md` out-of-scope), and the honest fix is a
+  wider atlas plus a `Measurer` that reports a missing glyph rather than a
+  silently-wrong advance. Trigger: the first document that legitimately needs a
+  character outside ASCII — a currency symbol, a name, any non-English string.
+
+- 2026-07-29 — **The macOS shell shrank from 235 lines to 143, and lost every
+  widget.** The `NSTableView` rail, its cell factory, its selection delegate, the
+  status `NSTextField` and the `NSVisualEffectView` sidebar are gone; the window's
+  content view is the canvas. What is left is the window, the menu, and file
+  access — `docs/STUDIO.md`, "What the shell keeps" — plus one thing it gained
+  that only the platform can do: **Open Document…**, an `NSOpenPanel` whose result
+  goes straight to `kernel.open` and whose only report is the parser's own
+  `(path, reason)`. This is the direction of travel for a repo whose core is
+  renderer-blind: every improvement to the kernel now improves the tool, because
+  the tool is the largest fixture we own.

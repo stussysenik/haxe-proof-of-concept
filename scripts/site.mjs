@@ -29,6 +29,9 @@ const APPS = [
 	["board-editorial", "Board \u00d7 editorial", "The same document, a second theme. Type changes, so the layout legitimately re-solves; nothing about the board was edited."],
 	["board-terminal", "Board \u00d7 terminal", "The same document, a third theme. Paint may restyle a box and may never move one \u2014 gated as numbers, not asserted as a sentence."],
 	["trello-tuned", "Trello, adjusted", "The generated board after three property edits — gap, padding, a pinned column width. Everything an inspector can offer, because the edit vocabulary is closed."],
+	["studio-library", "The studio: library", "Not an app the kernel renders \u2014 the kernel's own tool, written in its own IR. The template rail is an each over state, so the library of templates is itself a template."],
+	["studio-demo", "The studio: demo", "The same chrome in a second pose, and the pose is a field of the state. It leaves a hole; the document you opened is solved at the size of that hole and moved into it. Two documents, one frame, one draw."],
+	["studio-editor", "The studio: editor", "The third pose. Going between these three is not a route \u2014 the ids pair and the numbers interpolate, so navigation is the morph the kernel has owned since M5, and the store is the same store on both sides."],
 ];
 
 const ART = [
@@ -156,7 +159,7 @@ const index = page(
 	"Matrix Canvas Kernel",
 	`<h1>Matrix Canvas Kernel</h1>
 <p class="lede">Describe an app &rarr; get a real web app you can keep editing: by prompt, by hand, or by drag.</p>
-<p class="lede">Eleven apps below. Each is one JSON document run through one solver. The page, the Svelte
+<p class="lede">Fourteen apps below \u2014 and the last three are the tool itself. Each is one JSON document run through one solver. The page, the Svelte
 component and the geometry are all outputs of the same document &mdash; and the document is published beside
 them, because the format is the asset. <a href="./spec.html">Read the IR spec &rarr;</a></p>
 ${APPS.map(

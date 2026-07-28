@@ -25,7 +25,8 @@ class TestMain {
 			new emit.EmitTest(),
 			new author.EditTest(),
 			new author.DragTest(),
-			new author.CanvasTest()
+			new author.CanvasTest(),
+			new studio.StudioTest()
 		]);
 	}
 }

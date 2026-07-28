@@ -159,9 +159,16 @@ over resolved geometry.
 3. **Residue is filled.** Any space a pane does not claim belongs to its
    neighbour (`flexGrow`). Dead chrome is a bug — the layout must always sum to
    the viewport.
-4. **The bottom rail holds everything the application can do.** This is only
-   possible because the vocabulary is closed: seven ops, six edits. A command
-   surface you can show in full is worth more than a menu system you cannot.
+4. **The application can show everything it can do.** This is only possible
+   because the vocabulary is closed: seven ops, six edits. A command surface you
+   can show in full is worth more than a menu system you cannot. *Edited
+   2026-07-29, when it was built:* the rail holds **navigation and the counts**;
+   the **inspector column** in the editor pose lists all thirteen verbs. Thirteen
+   labels in a row overflow a 1000px rail, and making them fit means grid cells
+   narrower than their own min-content — which CSS refuses to shrink and the
+   solver does, a fidelity divergence by construction. A column never overflows
+   horizontally, and the inspector is where an author reads verbs anyway. The
+   intent is unchanged; only which region carries it. See `docs/DECISIONS.md`.
 5. **The chrome is a document.** The rail, the library, the inspector — all of
    them are `*.ir.json`, solved by the same solver, drawn in the same pass. The
    application is written in its own IR.
@@ -189,6 +196,18 @@ scripted navigation (library → open a template → edit → back) asserts **fr
 pairing**, not pixels — the same node ids survive the transition, which is what
 makes it a morph rather than a swap; the store is the same instance throughout.
 
+*As built (2026-07-29), in two places, on purpose.* The semantics are in the unit
+suite (`tests/studio/StudioTest.hx`) and therefore gated on **interp, JS and
+cpp**: every pose parses against the theme, the three poses declare one state
+byte-for-byte, the scripted navigation pairs the shell's ids and carries
+`opened.title` across two transitions, and one undo walks back through a
+transition. The surface is in the browser (`scripts/studio.mjs`), because only a
+browser can answer whether a click on a card reaches `loadAt`: fourteen shell
+nodes paired throughout, the opened document sitting at the hole's origin and
+re-solving when the editor compresses it, and a tap at `app/new.add` appending a
+row to the document in the hole instead of navigating the chrome. Both read
+frame identity. Neither reads a pixel.
+
 ---
 
 ## Build order
@@ -207,14 +226,33 @@ Each step is landed only when its gate exits 0, and each is useful alone.
 3. **Theme morph** — *landed, and it cost no code*. Both sides are the same
    document, so every id pairs and nothing fades; the M5 interpolator did the
    whole job. Step 3 was a test.
-4. **The chrome as documents.** Rail, library, inspector as `*.ir.json`. The Swift
-   shrinks to window + menu + files.
-5. **Navigation as morph** + `verify.sh studio`.
+4. **The chrome as documents** — *landed 2026-07-29*. `fixtures/studio-{library,demo,editor}.ir.json`
+   × `themes/studio.json`: the head, the rail and the inspector are IR, solved by
+   the same solver and **emitted, published and fidelity-gated as three apps in
+   `dist/`** alongside the eleven others. The library's template list is an `each`
+   over state, so the library of templates is itself a template. The Swift shrank
+   from 235 lines to 143 and lost every widget — window, menu, file access, and one
+   thing it gained because only the platform can do it: `Open Document…` straight
+   into `kernel.open`.
+5. **Navigation as morph** — *landed 2026-07-29*, `verify.sh studio`. And it needed
+   **no new op, no new node type and no IR change**: the pose is `state.pose`,
+   written by the same `set` any app uses, so the pose document is *derived* from
+   the state and the transition is the M5 interpolator over two solves of one
+   store. `kernel.studio.Session` is the whole of it. The step also bought the
+   thing that makes the surface real rather than a picture of one:
+   `kernel.studio.Compose` places the opened document into the chrome's hole —
+   two documents, one array of frames, one draw, and **still no nesting in the
+   IR**. A transition compresses the hole and the document inside re-solves into
+   it, which is asserted in the browser (`scripts/studio.mjs`) rather than
+   admired.
 6. **HaxeUI export target**, labelled as an export. One class, structure-gated.
+   **Still open** — the only step of this page that is. It is an afternoon and it
+   is deliberately last, because it is the least load-bearing thing here: it adds
+   an output, and outputs have been a solved seam since M7.
 
-Steps 1–3 are the style session. Steps 4–5 are the application session. Step 6 is
-an afternoon and should not be done before 1–5, because it is the least
-load-bearing thing on this page.
+Steps 1–3 were the style session. Steps 4–5 were the application session, and the
+tool now runs as `?app=studio` in the browser and as the macOS app's whole
+content view. Step 6 remains.
 
 ## Deferred, with triggers
 

@@ -44,6 +44,18 @@ class Store {
 		return next == doc ? this : new Store(next, state, remembered());
 	}
 
+	/**
+		A different document over the same state and the same history. Unlike
+		`withDoc` this remembers nothing, because the swap is not itself an edit —
+		it is *implied* by a state change that was already recorded. Navigation
+		uses it: the pose lives in the state, so the pose document is derived from
+		the state rather than chosen beside it, and remembering the swap as well
+		would make one undo walk backwards through a transition nobody made.
+	**/
+	public function retarget(next:Doc):Store {
+		return next == doc ? this : new Store(next, state, history);
+	}
+
 	public function undo():Store {
 		if (history.length == 0)
 			return this;

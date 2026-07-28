@@ -37,7 +37,7 @@ const ROOT = new URL("../dist/", import.meta.url).pathname;
 // this list rather than exempt from it because role resolution happens *before*
 // the solver: if a theme could ever move a box the browser did not move, this is
 // where it would be caught, in the same half-pixel terms as everything else.
-const APPS = ["ledger", "ledger-editorial", "todo", "instagram", "ledger-dragged", "invoices", "trello", "trello-tuned", "board-default", "board-editorial", "board-terminal"];
+const APPS = ["ledger", "ledger-editorial", "todo", "instagram", "ledger-dragged", "invoices", "trello", "trello-tuned", "board-default", "board-editorial", "board-terminal", "studio-library", "studio-demo", "studio-editor"];
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" };
 
 // Sub-pixel: CSS rounds, the solver does not. Anything above this is a real

@@ -119,9 +119,16 @@ if it does not fit on an arrow, it is a new product, not a feature.
 - **Every exit is a pure function of the document.** Pixels, HTML, Svelte,
   geometry and the round-tripped JSON are outputs — never sources. If a surface
   holds state the document does not, it has broken the map.
-- **Shells are chrome, not loops.** `native/mac` owns a window, a rail, and a
-  status line. It reads documents and calls `kernel.open`. It must never parse,
+- **Shells are chrome, not loops.** `native/mac` owns a window, a menu, and file
+  access — nothing else, since 2026-07-29, because the rail it used to draw is now
+  a document. It reads documents and calls `kernel.open`. It must never parse,
   solve, lay out, or store.
+- **The tool is on the map, as a document.** The application's own chrome is
+  `fixtures/studio-*.ir.json`, one document per pose; navigation is `state.pose`
+  plus the M5 morph, not a route. A second document may be *placed* in a pose's
+  hole (`kernel.studio.Compose`) — that is one more solve and one more offset, not
+  a second loop, and the IR gained no nesting for it. A tap routes by the `app/`
+  prefix on the composed frame id.
 
 ## Hard rules
 
