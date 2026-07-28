@@ -6,6 +6,7 @@ import kernel.emit.target.Svelte;
 import kernel.ir.Parse;
 import kernel.ir.Types.Doc;
 import kernel.ir.Write;
+import kernel.theme.Theme;
 import platform.web.Atlas.AtlasMeasurer;
 import platform.web.BmfAtlas;
 
@@ -51,7 +52,17 @@ class Emit {
 		// A properties panel is therefore a view of this, not a new capability:
 		// the same closed vocabulary the drag writes through.
 		write(TUNED, tune(load("trello")));
+
+		// `app = document × theme`, published as three apps that are one
+		// document. Nothing here is a variant of the board: `fixtures/board.ir.json`
+		// is written once, in roles, and each of these is what it *is* against a
+		// different second document. That is the whole demo, and it needed no
+		// renderer — the themes resolve before the solver ever runs.
+		for (t in THEMES)
+			write('board-$t', themed("board", t));
 	}
+
+	static final THEMES = ["default", "editorial", "terminal"];
 
 	static final DRAGGED = "ledger-dragged";
 	static final TUNED = "trello-tuned";
@@ -81,6 +92,24 @@ class Emit {
 					null;
 			}
 		return out;
+	}
+
+	/** The same loader, given the theme it is to be read against. **/
+	static function themed(app:String, name:String):Doc {
+		final theme = switch Themes.parse(sys.io.File.getContent('themes/$name.json')) {
+			case TOk(t): t;
+			case TErr(path, reason):
+				Sys.stderr().writeString('theme $name: parse failed at $path — $reason\n');
+				Sys.exit(1);
+				null;
+		}
+		return switch Parse.parse(sys.io.File.getContent('fixtures/$app.ir.json'), theme) {
+			case POk(d): d;
+			case PErr(path, reason):
+				Sys.stderr().writeString('$app × $name: parse failed at $path — $reason\n');
+				Sys.exit(1);
+				null;
+		}
 	}
 
 	static function load(app:String):Doc {

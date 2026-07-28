@@ -1,6 +1,7 @@
 package kernel.ir;
 
 import kernel.ir.Types;
+import kernel.theme.Theme;
 
 /**
 	Strict JSON → `Doc`. Total: any string in, exactly one `ParseResult` out.
@@ -24,7 +25,14 @@ private class ParseError extends haxe.Exception {
 }
 
 class Parse {
-	public static function parse(jsonText:String):ParseResult {
+	/**
+		With a `theme`, roles resolve to literal style during the walk — the same
+		validators see the result, so a themed document is checked by exactly the
+		code a literal one is. Without one, a `role` is an error rather than a
+		field that is quietly ignored: an unresolved role means the document and
+		its theme were separated, and silence there is how a broken pair ships.
+	**/
+	public static function parse(jsonText:String, ?theme:Theme):ParseResult {
 		var raw:Dynamic;
 		try {
 			raw = haxe.Json.parse(jsonText);
@@ -32,7 +40,7 @@ class Parse {
 			return PErr("$", 'invalid JSON: ${e.message}');
 		}
 		try {
-			return POk(doc(raw));
+			return POk(doc(raw, theme));
 		} catch (e:ParseError) {
 			return PErr(e.path, e.reason);
 		}
@@ -40,7 +48,7 @@ class Parse {
 
 	// ── document ──────────────────────────────────────────────────────────
 
-	static function doc(raw:Dynamic):Doc {
+	static function doc(raw:Dynamic, theme:Null<Theme>):Doc {
 		final o = expectObj(raw, "$");
 		final version = Std.int(expectNum(require(o, "version", "$"), "$.version"));
 		if (version != VERSION) err("$.version", 'unsupported version $version, expected $VERSION');
@@ -49,7 +57,7 @@ class Parse {
 		final seen = new Map<String, Bool>();
 		return {
 			version: version,
-			root: node(require(o, "root", "$"), "$.root", seen),
+			root: node(require(o, "root", "$"), "$.root", seen, theme),
 			state: state,
 			derived: derived(o)
 		};
@@ -84,15 +92,16 @@ class Parse {
 
 	// ── nodes ─────────────────────────────────────────────────────────────
 
-	static function node(raw:Dynamic, path:String, seen:Map<String, Bool>):Node {
+	static function node(raw:Dynamic, path:String, seen:Map<String, Bool>, theme:Null<Theme>):Node {
 		final o = expectObj(raw, path);
 		final kind = expectStr(require(o, "type", path), '$path.type');
 		final id = nodeId(o, path, seen);
+		role(o, path, theme);
 
 		return switch kind {
 			case "frame":
 				final kidsRaw:Array<Dynamic> = expectArr(require(o, "children", path), '$path.children');
-				final kids = [for (i in 0...kidsRaw.length) node(kidsRaw[i], '$path.children[$i]', seen)];
+				final kids = [for (i in 0...kidsRaw.length) node(kidsRaw[i], '$path.children[$i]', seen, theme)];
 				Frame(id, dir(o, path), optNum(o, "gap", path, 0, false), padding(o, path),
 					sizing(o, path), style(o, path), kids);
 
@@ -111,11 +120,41 @@ class Parse {
 				Input(id, bindPath(require(o, "bind", path), '$path.bind'), optStr(o, "placeholder", path, ""), sizing(o, path));
 
 			case "each":
-				Each(id, bindPath(require(o, "bind", path), '$path.bind'), node(require(o, "template", path), '$path.template', seen));
+				Each(id, bindPath(require(o, "bind", path), '$path.bind'), node(require(o, "template", path), '$path.template', seen, theme));
 
 			case other:
 				err('$path.type', 'unknown node type "$other"');
 		}
+	}
+
+	/**
+		`role` → literal style, in place, before anything reads this node. The
+		document keeps the last word: a key the node already carries is left
+		exactly as written, so a themed document still says what it looks like.
+		Paint lands under `style` and only there — a theme may restyle a box, it
+		may never move one.
+	**/
+	static function role(o:Dynamic, path:String, theme:Null<Theme>):Void {
+		if (!Reflect.hasField(o, "role")) return;
+		final p = '$path.role';
+		final name = expectStr(Reflect.field(o, "role"), p);
+		if (theme == null) err(p, 'role "$name" needs a theme; this document was parsed without one');
+		final body = theme.roles.get(name);
+		if (body == null) err(p, 'unknown role "$name"');
+
+		var style:Dynamic = Reflect.hasField(o, "style") ? expectObj(Reflect.field(o, "style"), '$path.style') : null;
+		for (k in Reflect.fields(body)) {
+			if (Themes.PAINT.indexOf(k) >= 0) {
+				if (style == null) {
+					style = {};
+					Reflect.setField(o, "style", style);
+				}
+				if (!Reflect.hasField(style, k)) Reflect.setField(style, k, Reflect.field(body, k));
+			} else if (!Reflect.hasField(o, k)) {
+				Reflect.setField(o, k, Reflect.field(body, k));
+			}
+		}
+		Reflect.deleteField(o, "role");
 	}
 
 	static function nodeId(o:Dynamic, path:String, seen:Map<String, Bool>):String {

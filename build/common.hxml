@@ -22,6 +22,17 @@
 --resource fixtures/invalid/grid-missing-columns.ir.json@invalid/grid-missing-columns
 --resource fixtures/invalid/grid-bad-columns.ir.json@invalid/grid-bad-columns
 
+# A theme is a document, so it is a fixture like any other. `board` is the
+# trello board with roles in place of literal style; `theme-repaint` differs
+# from `theme-default` in paint alone and is how "paint may not move a box" is
+# asserted as numbers rather than asserted as a sentence.
+--resource fixtures/trello.ir.json@trello
+--resource fixtures/board.ir.json@board
+--resource themes/default.json@theme-default
+--resource themes/editorial.json@theme-editorial
+--resource themes/terminal.json@theme-terminal
+--resource fixtures/theme-repaint.json@theme-repaint
+
 # The spec is a fixture too: every JSON block in it is run through the real
 # parser by tests/ir/SpecTest.hx, so a published format cannot drift.
 --resource docs/IR.md@ir-spec

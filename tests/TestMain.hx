@@ -7,6 +7,7 @@ class TestMain {
 			new ir.ParseTest(),
 			new ir.WriteTest(),
 			new ir.SpecTest(),
+			new theme.ThemeTest(),
 			new layout.ExpandTest(),
 			new layout.LayoutTest(),
 			new layout.LedgerLayoutTest(),

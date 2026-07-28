@@ -86,6 +86,7 @@ Hard rules (the paradigms, enforced from day one):
 | M8 author-time canvas | landed — drag → IR edit → re-solve → re-emit, **with the surface** | `verify.sh m8` |
 | publish | landed — seven apps + the executable IR spec as a static site | `verify.sh publish` |
 | generation | landed — one sentence → a document the kernel accepts | `verify.sh publish` |
+| studio 1–3: themes | landed — `app = document × theme`, one board, three themes | `verify.sh theme` |
 | macOS app | landed — one window, one canvas, a template rail; `scripts/mac.sh` | `verify.sh publish` |
 
 `./scripts/verify.sh publish` — 1246 asserts, green on interp, node JS and hxcpp, plus
@@ -121,13 +122,21 @@ never found that. `~/Desktop/ir-experiment` still reaches the same protocol from
 the other side; the two remain uncoupled, and wiring them is a stream of
 documents rather than a milestone.
 
-- **The studio** *(specced, not built)*. `docs/STUDIO.md` — the product session
+- **The studio** *(steps 1–3 landed, 4–6 specced)*. `docs/STUDIO.md` — the product session
   rather than the machine session: a theme as a second document
   (`app = document × theme`), widget toolkits labelled as exports rather than
   fidelity-gated targets, and the application's own chrome moved into the IR so
   navigation is the morph instead of a route change. Six steps, each with a gate;
   steps 1–3 are the style work and are worth doing first, because "same board,
-  three themes, interpolating" is the demo that needs no explanation.
+  three themes, interpolating" is the demo that needs no explanation. **Steps 1–3
+  landed on 2026-07-28**: `role` is part of the IR, resolved inside the one parser
+  against a theme document; `fixtures/board.ir.json` is the generated board
+  rewritten in roles and is byte-identical to the hand-authored one under
+  `themes/default.json`; three themed boards ship in `dist/` from that single
+  document, gated to the same half-pixel as every other app. The theme morph
+  needed no code — both sides are the same document, so every id pairs. What is
+  left of the studio is the application session: steps 4–5 (the chrome as
+  documents, navigation as morph) and step 6 (the HaxeUI export).
 - **M7 — emit backends** *(landed)*. One document, arbitrary output. HTML and
   Svelte prove the seam; Vue/React/Angular are one small class each, built on
   demand, not speculatively.

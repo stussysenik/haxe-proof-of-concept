@@ -438,3 +438,99 @@ architectural choice. Newest last.
   way that matters — the studio gate asserts that node ids survive a transition,
   not that pixels changed. The shell keeps three things only: window, menu bar,
   file access.
+- 2026-07-28 — **Creation-suite ambition (Rive / Blender / Rhino / FreeCAD /
+  Unreal-first pages / an MCP surface): priced, split three ways, none of it a
+  milestone.** The ask is that this becomes the one creation surface — 3D assets,
+  engine-grade rendering, and a kernel-first MCP everything talks to. Written down
+  because it is individually reasonable, which is exactly what makes it the
+  project's failure mode. The honest pricing has three tiers, and they are not
+  the same kind of thing:
+  (a) **The MCP surface is nearly free and is the real one.** `tools/Check.hx` is
+  already the referee — the real parser, the real round trip, the real solver,
+  answering `(path, reason)` — and `tools/Emit.hx` is already the exit. An MCP
+  server is a wrapper over those two binaries: zero kernel change, no new
+  vocabulary, no second loader. Trigger — an agent other than `scripts/gen.mjs`
+  needs to author or edit documents. Until then `gen.mjs` proves the same loop
+  with less surface.
+  (b) **3D/embedded content is one leaf, and it is an export.** The solver's job
+  ends at a box; a model, a canvas, a video or a Rive scene is content the solver
+  must reserve space for and must never lay out. That is one node type (an opaque
+  `Embed` reserving a sized box) plus one line per target — the same shape as
+  HaxeUI: **structure-gated, never fidelity-gated**, because the thing inside the
+  box has its own renderer and two renderers cannot agree to half a pixel. Blender,
+  Rhino, FreeCAD and Unreal then sit *outside* the loop as asset producers feeding
+  that box, which costs the kernel nothing. Trigger — a document that genuinely
+  needs a box whose content the kernel does not draw.
+  (c) **An engine as the viewport is a second product, not a feature.** Handing
+  the frame to Unreal (or to Blender's renderer) means geometry, state and input
+  live somewhere the document does not — which is precisely the arrow the
+  entry/exit map forbids. It does not get built here. It gets built the way
+  `~/Desktop/ir-experiment` was: a separate system reaching the *same protocol*
+  from the other side, sharing documents and no code. Trigger — the protocol is
+  stable enough that a second runtime is a validation rather than a fork of
+  attention. Nothing above moves the frozen 1.0.0 sentence.
+  Reference offered for (c), kept here so the source outlives the session:
+  <https://www.youtube.com/watch?v=5VOTfkBfgCI> ("Unreal Engine websites").
+- 2026-07-28 — **Provenance: we generate our own observations; the asset is the
+  prompt, not somebody's corpus.** Recorded because it is a constraint on how
+  generation may ever be improved, not a passing remark. What this project has
+  learned is *how to talk to a model well enough that the gate accepts what comes
+  back* — the sentence, the system prompt (`docs/IR.md` verbatim), and the
+  `(path, reason)` repair turns. That is our own observation, produced here, and
+  it stays that way: **no third-party dataset, no scraped corpus, no training on
+  anyone else's data.** The data we accumulate is the data this loop emits —
+  documents, refusals, repair transcripts, solved geometry — all of it generated
+  by running our own kernel against our own fixtures. This is a legal and an
+  engineering position at once, and they happen to agree: a corpus is a liability
+  you must defend, whereas a referee (the real parser, on three targets) is an
+  asset that improves every prompt for free. It also restates the earlier line
+  from the other side — **the gate proves a document is an app, never that it is a
+  good one; taste is in the prompt, correctness is in the parser** — so the place
+  to invest is the prompt and the vocabulary it names, which is precisely why
+  themes are roles and not hex codes.
+- 2026-07-28 — **"Everything AST from day one, engines switchable" — already the
+  architecture, and here is where the seams are.** Recorded because the ask names
+  the thing this repo actually built, and naming it wrong later would cost the
+  claim. There is no AST *layer* to add: the document already is one (typed Haxe
+  enums, closed node set, closed op and edit vocabularies), which is exactly why
+  it survives being regenerated, hand-edited and drag-edited in any order. What
+  "switchable" already means, concretely, is three named seams and no more —
+  `kernel.emit.target.*` (a target is one class over lowered elements),
+  `kernel.layout.Measurer` (text metrics, the only thing the solver asks the
+  outside world), and the viewport (`platform.web`, `native/mac`), which consumes
+  `ResolvedFrame[]` and gives nothing back but intents. Anything that plugs in
+  plugs into one of those three or it is not a plug-in.
+  The distinction the ask still needs: a **renderer** is switchable because it is
+  an exit (pure function of the document); an **engine that owns state** — physics,
+  a game loop, a simulation — is not, because it would hold state the document
+  does not, which is the one arrow the entry/exit map forbids. The honest form of
+  "physics" here is therefore the same as the honest form of 3D: an opaque box
+  the kernel reserves and does not draw (deferred above, with its trigger), or a
+  second runtime reaching the same protocol from outside, the way `ir-experiment`
+  does. Minimalist and powerful is the correct instinct and it is already spent:
+  the leverage came from closing the vocabularies, and every future engine is
+  cheap *because* nothing was left open. Further references offered:
+  <https://www.youtube.com/watch?v=HfwfR2f32wM>.
+- 2026-07-28 — **Themes landed: `role` joins the IR, resolved inside the one
+  parser.** `docs/STUDIO.md` steps 1–3. A theme is a document
+  (`{version, roles: {name → style}}`, `kernel.theme.Theme`), and resolution is a
+  parameter on `Parse.parse(json, ?theme)` rather than a second entry point —
+  there is still exactly one thing that decides whether a document is a document.
+  Roles splice into the raw node *before* the walk, so a themed document is
+  validated by the same code and the same `(path, reason)` errors as a literal
+  one; a bad colour in a theme fails at `$.…style.fill`, where every bad colour
+  fails. Paint keys land only in `style`; `size`/`weight`/`color` land on the text
+  leaf. A `role` with no theme is an error rather than an ignored field, because a
+  document separated from its theme is a broken pair and silence is how one ships.
+  Gated by `verify.sh theme`: `fixtures/board.ir.json` is the generated Trello
+  board rewritten in roles, and against `themes/default.json` it comes back
+  **byte-identical to the hand-authored board** — `app = document × theme` stated
+  as a string comparison. `theme-repaint` differs from the default in paint alone
+  and solves to identical geometry, so "paint may not move a box" is numbers
+  rather than a sentence. Three themed boards ship in `dist/` from one document
+  and are held to the same 0.5px fidelity as everything else (worst 0.04px). The
+  theme morph needed no code at all: both sides are the same document, so every
+  id pairs and nothing fades — step 3 was a test, which is what "the same trick as
+  the morph" was supposed to mean. **Known consequence:** a round trip writes the
+  *resolved* document, so roles do not survive `Write` today. Trigger to fix —
+  the author-time canvas needs to edit a themed document and keep its theme.

@@ -30,6 +30,33 @@ not code**. Nothing in this kernel may special-case any particular app.
 4. Record any IR-contract or architectural decision as a line in `docs/DECISIONS.md`.
 5. Commit as one land (`mN: <what it proved>`).
 
+## Every ask lands in a file
+
+**Nothing the user asks for may live only in the chat.** A session ends and its
+transcript is gone; a file is what the next session reads. So for every ask there
+are exactly two acceptable answers, and both of them end in a file:
+
+1. **"Already accounted for"** — say *where*, by name (`PLAN.md`,
+   `docs/STUDIO.md`, `docs/IR.md`, `docs/DECISIONS.md`, `CLAUDE.md`). If you
+   cannot name the line, it is not accounted for.
+2. **Write it down** — before or with the work, into the file that owns that kind
+   of thing: scope and sequence → `PLAN.md`; the format → `docs/IR.md`; the
+   product session → `docs/STUDIO.md`; a contract choice or a deferral with its
+   trigger → `docs/DECISIONS.md`; how the agent is to work → this file.
+
+This is the same discipline as the verify gate, pointed at intent instead of
+code: an ask that was heard but never written is indistinguishable from one that
+was never made. Implementing it and *not* recording it is the mistake — the code
+lands, the reason evaporates, and the next session undoes it in good faith.
+
+**How this file grows.** Additively, and by topic. A new rule is a new section;
+existing sections stay unless they became *false*, in which case they are edited,
+not deleted around. Never rewrite this file to make room — gather what is here,
+see what is actually there, and add. Essentialist, not lossy: the ceiling is
+roughly **two A4 pages**, and when a topic pushes past it, that pressure is the
+signal to sharpen wording or move a long-form argument into `docs/`, never to
+drop a rule.
+
 ## Scope discipline
 
 1.0.0 is frozen at one sentence in `PLAN.md`. The project's failure mode is

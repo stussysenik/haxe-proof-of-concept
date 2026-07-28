@@ -1,0 +1,472 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "role": "surface.page",
+    "dir": "column",
+    "gap": 16,
+    "padding": {
+      "top": 20,
+      "right": 20,
+      "bottom": 20,
+      "left": 20
+    },
+    "children": [
+      {
+        "type": "frame",
+        "id": "headerRow",
+        "dir": "row",
+        "gap": 8,
+        "children": [
+          {
+            "type": "text",
+            "id": "headerTitle",
+            "role": "text.title",
+            "content": "Product Board"
+          },
+          {
+            "type": "text",
+            "id": "headerCount",
+            "role": "text.muted",
+            "content": "Cards: 7"
+          },
+          {
+            "type": "frame",
+            "id": "headerSpacer",
+            "dir": "column",
+            "sizing": {
+              "flexGrow": 1
+            },
+            "children": []
+          },
+          {
+            "type": "button",
+            "id": "addListBtn",
+            "label": "Add list",
+            "action": {
+              "intent": "set",
+              "target": "dummy",
+              "value": "x"
+            }
+          }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "boardRow",
+        "dir": "row",
+        "gap": 12,
+        "sizing": {
+          "flexGrow": 1
+        },
+        "children": [
+          {
+            "type": "frame",
+            "id": "colBacklog",
+            "role": "surface.sunken",
+            "dir": "column",
+            "gap": 8,
+            "padding": {
+              "top": 10,
+              "right": 10,
+              "bottom": 10,
+              "left": 10
+            },
+            "sizing": {
+              "minHeight": 380,
+              "flexGrow": 1
+            },
+            "children": [
+              {
+                "type": "frame",
+                "id": "backlogHeader",
+                "dir": "row",
+                "gap": 4,
+                "children": [
+                  {
+                    "type": "text",
+                    "id": "backlogName",
+                    "role": "text.heading",
+                    "content": "Backlog"
+                  },
+                  {
+                    "type": "text",
+                    "id": "backlogCount",
+                    "role": "text.small",
+                    "content": {
+                      "$bind": "countBacklog"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "each",
+                "id": "backlogCards",
+                "bind": "backlog",
+                "template": {
+                  "type": "frame",
+                  "id": "backlogCardTemplate",
+                  "role": "surface.raised",
+                  "dir": "column",
+                  "gap": 4,
+                  "padding": {
+                    "top": 10,
+                    "right": 10,
+                    "bottom": 10,
+                    "left": 10
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "backlogCardTitle",
+                      "role": "text.body",
+                      "content": {
+                        "$bind": "item.title"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "backlogCardTag",
+                      "role": "text.caption",
+                      "content": {
+                        "$bind": "item.tag"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "colTodo",
+            "role": "surface.sunken",
+            "dir": "column",
+            "gap": 8,
+            "padding": {
+              "top": 10,
+              "right": 10,
+              "bottom": 10,
+              "left": 10
+            },
+            "sizing": {
+              "minHeight": 380,
+              "flexGrow": 1
+            },
+            "children": [
+              {
+                "type": "frame",
+                "id": "todoHeader",
+                "dir": "row",
+                "gap": 4,
+                "children": [
+                  {
+                    "type": "text",
+                    "id": "todoName",
+                    "role": "text.heading",
+                    "content": "To Do"
+                  },
+                  {
+                    "type": "text",
+                    "id": "todoCount",
+                    "role": "text.small",
+                    "content": {
+                      "$bind": "countTodo"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "each",
+                "id": "todoCards",
+                "bind": "todo",
+                "template": {
+                  "type": "frame",
+                  "id": "todoCardTemplate",
+                  "role": "surface.raised",
+                  "dir": "column",
+                  "gap": 4,
+                  "padding": {
+                    "top": 10,
+                    "right": 10,
+                    "bottom": 10,
+                    "left": 10
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "todoCardTitle",
+                      "role": "text.body",
+                      "content": {
+                        "$bind": "item.title"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "todoCardTag",
+                      "role": "text.caption",
+                      "content": {
+                        "$bind": "item.tag"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "colDoing",
+            "role": "surface.sunken",
+            "dir": "column",
+            "gap": 8,
+            "padding": {
+              "top": 10,
+              "right": 10,
+              "bottom": 10,
+              "left": 10
+            },
+            "sizing": {
+              "minHeight": 380,
+              "flexGrow": 1
+            },
+            "children": [
+              {
+                "type": "frame",
+                "id": "doingHeader",
+                "dir": "row",
+                "gap": 4,
+                "children": [
+                  {
+                    "type": "text",
+                    "id": "doingName",
+                    "role": "text.heading",
+                    "content": "Doing"
+                  },
+                  {
+                    "type": "text",
+                    "id": "doingCount",
+                    "role": "text.small",
+                    "content": {
+                      "$bind": "countDoing"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "each",
+                "id": "doingCards",
+                "bind": "doing",
+                "template": {
+                  "type": "frame",
+                  "id": "doingCardTemplate",
+                  "role": "surface.raised",
+                  "dir": "column",
+                  "gap": 4,
+                  "padding": {
+                    "top": 10,
+                    "right": 10,
+                    "bottom": 10,
+                    "left": 10
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "doingCardTitle",
+                      "role": "text.body",
+                      "content": {
+                        "$bind": "item.title"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "doingCardTag",
+                      "role": "text.caption",
+                      "content": {
+                        "$bind": "item.tag"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "colDone",
+            "role": "surface.sunken",
+            "dir": "column",
+            "gap": 8,
+            "padding": {
+              "top": 10,
+              "right": 10,
+              "bottom": 10,
+              "left": 10
+            },
+            "sizing": {
+              "minHeight": 380,
+              "flexGrow": 1
+            },
+            "children": [
+              {
+                "type": "frame",
+                "id": "doneHeader",
+                "dir": "row",
+                "gap": 4,
+                "children": [
+                  {
+                    "type": "text",
+                    "id": "doneName",
+                    "role": "text.heading",
+                    "content": "Done"
+                  },
+                  {
+                    "type": "text",
+                    "id": "doneCount",
+                    "role": "text.small",
+                    "content": {
+                      "$bind": "countDone"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "each",
+                "id": "doneCards",
+                "bind": "done",
+                "template": {
+                  "type": "frame",
+                  "id": "doneCardTemplate",
+                  "role": "surface.raised",
+                  "dir": "column",
+                  "gap": 4,
+                  "padding": {
+                    "top": 10,
+                    "right": 10,
+                    "bottom": 10,
+                    "left": 10
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "doneCardTitle",
+                      "role": "text.body",
+                      "content": {
+                        "$bind": "item.title"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "doneCardTag",
+                      "role": "text.caption",
+                      "content": {
+                        "$bind": "item.tag"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "composerRow",
+        "dir": "row",
+        "gap": 8,
+        "children": [
+          {
+            "type": "input",
+            "id": "draftTitleInput",
+            "bind": "draft.title",
+            "placeholder": "Card title",
+            "sizing": {
+              "flexGrow": 1
+            }
+          },
+          {
+            "type": "input",
+            "id": "draftTagInput",
+            "bind": "draft.tag",
+            "placeholder": "Tag",
+            "sizing": {
+              "flexGrow": 1
+            }
+          },
+          {
+            "type": "button",
+            "id": "addCardBtn",
+            "label": "Add card",
+            "action": {
+              "intent": "append",
+              "target": "backlog",
+              "from": "draft"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "backlog": [
+      {
+        "tag": "Setup",
+        "title": "Setup project repo"
+      },
+      {
+        "tag": "Planning",
+        "title": "Define MVP"
+      }
+    ],
+    "doing": [
+      {
+        "tag": "Testing",
+        "title": "Write unit tests"
+      }
+    ],
+    "done": [
+      {
+        "tag": "Research",
+        "title": "Gather requirements"
+      }
+    ],
+    "draft": {
+      "tag": "",
+      "title": ""
+    },
+    "todo": [
+      {
+        "tag": "Design",
+        "title": "Design login UI"
+      },
+      {
+        "tag": "Backend",
+        "title": "Implement auth API"
+      }
+    ]
+  },
+  "derived": [
+    {
+      "key": "countBacklog",
+      "op": "count",
+      "of": "backlog"
+    },
+    {
+      "key": "countTodo",
+      "op": "count",
+      "of": "todo"
+    },
+    {
+      "key": "countDoing",
+      "op": "count",
+      "of": "doing"
+    },
+    {
+      "key": "countDone",
+      "op": "count",
+      "of": "done"
+    }
+  ]
+}

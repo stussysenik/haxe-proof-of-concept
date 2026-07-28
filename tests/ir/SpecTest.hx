@@ -54,6 +54,16 @@ class SpecTest extends Test {
 				expectOk(Parse.parse('{"version": 0, "root": ${b.json}}'), b);
 			} else if (b.kind == "ir:doc") {
 				expectOk(Parse.parse(b.json), b);
+			} else if (b.kind == "ir:theme") {
+				switch kernel.theme.Theme.Themes.parse(b.json) {
+					case TOk(_): Assert.pass();
+					case TErr(path, reason): Assert.fail('spec theme failed to parse at $path — $reason');
+				}
+			} else if (b.kind == "ir:role") {
+				// A role example is only real if it is read against the theme the
+				// repo actually ships. `themes/default.json` is a fixture like
+				// any other, so the spec cannot drift from it.
+				expectOk(Parse.parse('{"version": 0, "root": ${b.json}}', defaultTheme()), b);
 			} else if (b.kind == "ir:reject") {
 				switch Parse.parse(b.json) {
 					case PErr(path, _): Assert.equals(b.arg, path);
@@ -62,6 +72,13 @@ class SpecTest extends Test {
 			} else {
 				Assert.fail('untagged spec example: "${b.kind}${b.json}"');
 			}
+		}
+	}
+
+	static function defaultTheme():kernel.theme.Theme.Theme {
+		return switch kernel.theme.Theme.Themes.parse(haxe.Resource.getString("theme-default")) {
+			case TOk(t): t;
+			case TErr(path, reason): throw 'the default theme must parse: $path — $reason';
 		}
 	}
 

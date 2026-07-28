@@ -1,0 +1,15 @@
+{
+  "version": 0,
+  "roles": {
+    "surface.page": { "fill": "#F1F2F4" },
+    "surface.sunken": { "fill": "#EBECF0", "cornerRadius": 12 },
+    "surface.raised": { "fill": "#FFFFFF", "cornerRadius": 8, "borderWidth": 1, "borderColor": "#DFE1E6" },
+    "accent": { "fill": "#0C66E4", "cornerRadius": 6 },
+    "text.title": { "size": 24, "weight": 700 },
+    "text.heading": { "size": 15, "weight": 700 },
+    "text.body": { "size": 14, "weight": 400 },
+    "text.small": { "size": 13, "color": "#6B778C" },
+    "text.caption": { "size": 11, "color": "#6B778C" },
+    "text.muted": { "color": "#6B778C" }
+  }
+}

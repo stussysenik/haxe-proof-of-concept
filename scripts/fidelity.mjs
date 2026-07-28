@@ -33,7 +33,11 @@ const ROOT = new URL("../dist/", import.meta.url).pathname;
 // browser lays out differently from the solver is not an app you can keep
 // editing, so the generator gets no exemption. `trello-tuned` is that document
 // after three property edits, which is the inspector's half of author-time.
-const APPS = ["ledger", "ledger-editorial", "todo", "instagram", "ledger-dragged", "trello", "trello-tuned"];
+// The themed boards are one document read against three themes. They are in
+// this list rather than exempt from it because role resolution happens *before*
+// the solver: if a theme could ever move a box the browser did not move, this is
+// where it would be caught, in the same half-pixel terms as everything else.
+const APPS = ["ledger", "ledger-editorial", "todo", "instagram", "ledger-dragged", "trello", "trello-tuned", "board-default", "board-editorial", "board-terminal"];
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" };
 
 // Sub-pixel: CSS rounds, the solver does not. Anything above this is a real

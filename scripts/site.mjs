@@ -24,6 +24,9 @@ const APPS = [
 	["instagram", "Instagram", "Media grid under aspect-ratio constraints. Cost the protocol exactly one container: dir: grid."],
 	["ledger-dragged", "Ledger, dragged", "Not hand-authored: the ledger after a real drag, written back out as a document and emitted as an app in its own right."],
 	["trello", "Trello, from a sentence", "Not hand-authored either: one English sentence through scripts/gen.mjs, accepted first try by the kernel's own parser, round trip and solver. The spec it was written against is the spec below."],
+	["board-default", "Board \u00d7 default", "The same board as the next two. One document written in roles, read against themes/default.json \u2014 and byte-identical to the hand-authored Trello above, which is what app = document \u00d7 theme means when it is true."],
+	["board-editorial", "Board \u00d7 editorial", "The same document, a second theme. Type changes, so the layout legitimately re-solves; nothing about the board was edited."],
+	["board-terminal", "Board \u00d7 terminal", "The same document, a third theme. Paint may restyle a box and may never move one \u2014 gated as numbers, not asserted as a sentence."],
 	["trello-tuned", "Trello, adjusted", "The generated board after three property edits — gap, padding, a pinned column width. Everything an inspector can offer, because the edit vocabulary is closed."],
 ];
 
@@ -152,7 +155,7 @@ const index = page(
 	"Matrix Canvas Kernel",
 	`<h1>Matrix Canvas Kernel</h1>
 <p class="lede">Describe an app &rarr; get a real web app you can keep editing: by prompt, by hand, or by drag.</p>
-<p class="lede">Five apps below. Each is one JSON document run through one solver. The page, the Svelte
+<p class="lede">Ten apps below. Each is one JSON document run through one solver. The page, the Svelte
 component and the geometry are all outputs of the same document &mdash; and the document is published beside
 them, because the format is the asset. <a href="./spec.html">Read the IR spec &rarr;</a></p>
 ${APPS.map(

@@ -195,13 +195,18 @@ makes it a morph rather than a swap; the store is the same instance throughout.
 
 Each step is landed only when its gate exits 0, and each is useful alone.
 
-1. **Theme resolution** (`kernel/theme/`) + `themes/default.json` + `verify.sh theme`.
-   Kernel work, no renderer. The inner loop stays sub-second.
-2. **Three themes, one board.** `trello` × {product, editorial, terminal},
-   published to `dist/` as three apps from one document. This is the demo that
-   makes the point without a word of explanation.
-3. **Theme morph.** Interpolate between two resolved documents — the M5 morph,
-   pointed at paint instead of layout. Nearly free; it is the same interpolator.
+1. **Theme resolution** — *landed 2026-07-28*. `kernel/theme/Theme.hx` +
+   `themes/default.json` + `verify.sh theme`. Resolution is a parameter on
+   `Parse.parse(json, ?theme)`, not a second entry point, so roles are validated
+   by the code that validates everything else.
+2. **Three themes, one board** — *landed*. `fixtures/board.ir.json` (the generated
+   board rewritten in roles) × {default, editorial, terminal}, published to
+   `dist/` as three apps from one document — and `board × default` is
+   byte-identical to the hand-authored `trello`, which is the claim as a string
+   comparison.
+3. **Theme morph** — *landed, and it cost no code*. Both sides are the same
+   document, so every id pairs and nothing fades; the M5 interpolator did the
+   whole job. Step 3 was a test.
 4. **The chrome as documents.** Rail, library, inspector as `*.ir.json`. The Swift
    shrinks to window + menu + files.
 5. **Navigation as morph** + `verify.sh studio`.

@@ -50,11 +50,27 @@ emit() {
 	echo "== $m: emit every fixture =="
 	rm -rf dist
 	haxe build/emit.hxml
-	for app in ledger ledger-editorial todo instagram ledger-dragged; do
+	for app in ledger ledger-editorial todo instagram ledger-dragged board-default board-editorial board-terminal; do
 		for f in "dist/$app/index.html" "dist/$app/App.svelte" "dist/$app/app.ir.json"; do
 			[ -s "$f" ] || { echo "missing or empty: $f" >&2; exit 1; }
 		done
 	done
+}
+
+# `app = document × theme`, proven where it is cheapest: a theme is resolved
+# before the solver runs, so the whole of it is a pure function of two documents
+# and the suite already gates it on three targets. What this adds is the part
+# that only disk can show — one document in roles, emitted as three apps, and
+# the default one byte-identical to the board a person hand-wrote.
+theme() {
+	echo "== $m: one document, three themes =="
+	diff -q dist/trello/app.ir.json dist/board-default/app.ir.json \
+		|| { echo "board × default is no longer the hand-authored board" >&2; exit 1; }
+	for t in editorial terminal; do
+		cmp -s dist/board-default/index.html "dist/board-$t/index.html" \
+			&& { echo "board × $t is indistinguishable from board × default" >&2; exit 1; }
+	done
+	echo "  board × {default, editorial, terminal}: one document, three apps"
 }
 
 # The author-time canvas, driven as a person drives it: press, drag, release,
@@ -92,6 +108,12 @@ case "$m" in
 		emit
 		fidelity
 		;;
+	theme)
+		suite
+		emit
+		theme
+		fidelity
+		;;
 	m8)
 		suite
 		smoke
@@ -105,6 +127,7 @@ case "$m" in
 		canvas
 		generated
 		emit
+		theme
 		fidelity
 		site
 		;;

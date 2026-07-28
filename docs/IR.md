@@ -178,6 +178,52 @@ unbordered one. Size comes from [Sizing](#sizing) and from content, and from
 nowhere else. This is what lets one document lay out identically under the
 solver, the browser and the GPU renderer.
 
+### Roles and themes — `app = document × theme`
+
+A **theme** is a second document: a flat map of **role → style**. A node may name
+a `role` instead of writing style out literally.
+
+```json ir:theme
+{
+  "version": 0,
+  "roles": {
+    "surface.raised": { "fill": "#FFFFFF", "cornerRadius": 8, "borderWidth": 1, "borderColor": "#DFE1E6" },
+    "text.title": { "size": 24, "weight": 700 },
+    "text.muted": { "color": "#6B778C" }
+  }
+}
+```
+
+```json ir:role
+{ "type": "frame", "id": "card", "role": "surface.raised", "dir": "column", "children": [
+  { "type": "text", "id": "card.title", "role": "text.title", "content": "Setup project repo" }
+] }
+```
+
+A role sets `fill`, `cornerRadius`, `borderWidth`, `borderColor` (which land in
+the node's `style`) or `size`, `weight`, `color` (which a text leaf carries
+itself). Nothing else — the list is closed, and an unknown property is rejected
+where it is written.
+
+Five rules, and they are the whole feature:
+
+1. **A literal value on a node beats the role.** Themes are defaults, never
+   overrides, so a document can still be read on its own.
+2. **Roles resolve before the solver runs.** The solver never learns what a theme
+   is, and geometry is gated exactly as it was.
+3. **A role may set `size` and `weight`**, which legitimately re-solves — size has
+   always come from content and sizing. It may never set anything else that
+   moves a box: **paint may not move a box** is unchanged.
+4. **An unknown role is a parse error with a path**, and so is a `role` on a
+   document parsed without a theme. A document and its theme are a pair; a
+   separated pair fails loudly rather than silently losing its style.
+5. **The default theme is a file** — `themes/default.json` — never a fallback in
+   code.
+
+```json ir:reject $.root.role
+{ "version": 0, "root": { "type": "rect", "id": "r", "role": "surface.raised" } }
+```
+
 ### Paths
 
 State is addressed by dot-path: `draft.title`, `records`. Inside an `each`,
