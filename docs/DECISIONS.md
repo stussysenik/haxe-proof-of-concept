@@ -341,3 +341,60 @@ architectural choice. Newest last.
   question — the viewport is. Take the shell when the demo needs to be an icon in
   the dock; take Metal only when a real constraint (frame budget, no browser at
   all) demands it.
+- 2026-07-28 — **The macOS shell, taken. The trigger fired: "someone needs to run
+  it without a browser window."** Built as priced — a WKWebView around the canvas
+  that already works, no kernel change, an ad-hoc-signed `.app` (`scripts/mac.sh`,
+  `native/mac/MatrixCanvas.swift`). Two things were learned by doing it. First,
+  `file://` is not an origin WebKit will let a page fetch siblings from: the MSDF
+  atlas came back blocked and the canvas drew a blank window. The fix is a
+  `WKURLSchemeHandler` serving the bundle under `kernel://` — same bytes, a real
+  origin, still no server and no port. Second, and the reason this is a decision
+  rather than a build script: **a shell is chrome, not a second loop.** The first
+  version was a popup listing seven emitted pages, which is a browser with the
+  address bar removed — every switch was a page load, and the running app was
+  thrown away to show another one. That is viewing, not an application. What
+  replaced it is a template rail beside **one** canvas: picking a template hands
+  its document to the running kernel and the canvas *becomes* that app. The
+  Metal viewport stays deferred; the expensive half of "native" was never the
+  part the demo needed.
+- 2026-07-28 — **One way in: `Viewport.open(json)`, exposed as `window.kernel.open`.**
+  The shell needed to hand the canvas a document, and the honest way to do that is
+  one entry point that is the real parser — it answers `"ok"` or the same
+  `(path, reason)` a fixture fails with, so a broken template fails identically to
+  a broken generation and says where. This is the seam every future shell uses
+  (a rail, a generator prompt, a dropped file); adding a second loader would mean
+  two definitions of "a document the kernel accepts", and the second one always
+  rots. Recorded in `CLAUDE.md` as the entry/exit map: templates, `gen.mjs`, drags
+  and hand edits are entries; pixels, HTML, Svelte, `frames.json` and the
+  round-tripped document are exits; nothing else opens a loop.
+- 2026-07-28 — **`fixtures/trello.ir.json` regenerated against a fuller sentence.**
+  The first generated board was accepted by the gate and still not plausible:
+  content-width columns, a collapsed empty list, clipped cards. Nothing was wrong
+  with the kernel — the *prompt* had not said what a board looks like. The
+  rewrite (equal `flexGrow` columns, `minHeight`, column and card fills, a real
+  composer) came back accepted on the second attempt, one repair turn for a
+  duplicate id, and it is 45 frames against the old 24. Worth naming because it
+  is the failure mode of generation gates in general: **the gate proves a document
+  is an app, never that it is a good one.** Taste is in the prompt; correctness is
+  in the parser. Do not move either into the other.
+- 2026-07-28 — **Deferred with triggers** (priced against the existing seam, so
+  they stop being scope): (a) **tiling / komorebi-style window chrome** — magic
+  split, residue-filling panes, a bento grid of open documents, a bottom bar
+  holding every command. This is a *shell* feature: it needs no IR change,
+  because a pane is a viewport and the kernel already solves any document at any
+  viewport. Trigger — more than one document open at once is the thing being
+  demonstrated. (b) **Prolog-style decisioning in the validator** — the current
+  parser is a hand-written recursive validator with exact error paths, which is
+  what makes repair turns work; a rule engine only earns its weight when
+  constraints become *relational* (this field is legal only if that one is).
+  Trigger — a validation rule that cannot be expressed as a path check. (c) **A
+  numerics/Fortran-shaped math core** — the solver is flexbox-subset arithmetic
+  on plain floats and is already exact to 0.03px against the browser. Trigger — a
+  constraint solver (Cassowary, springs under load) whose numerics are the
+  bottleneck. (d) **Lean4 proofs over the reducers** — the properties worth
+  proving (determinism, containment, no-overlap, round trip) are today property
+  tests on three targets. Trigger — a property that testing cannot cover
+  exhaustively and that a wrong answer would silently corrupt. (e) **Importing
+  cargo/GitHub template packs as generation assets** — templates are already just
+  documents in `fixtures/`, so an import is a converter, not a milestone.
+  Trigger — a source of templates whose format the IR can actually express.

@@ -53,6 +53,27 @@ class Viewport {
 		return LADDER[0];
 	}
 
+	/**
+		The running canvas, and the one way in. A shell — the macOS window, a
+		template list, a generator — hands it a document as a string and gets the
+		parser's own verdict back; there is no second entry point and no build
+		step between a template and a running app. `POk` means the canvas is now
+		that app; `PErr` comes back as the same `(path, reason)` a fixture would
+		fail with, because it is the same parser.
+	**/
+	static var live:Viewport;
+
+	static function open(json:String):String {
+		return switch Parse.parse(json) {
+			case POk(doc):
+				live.store = Store.of(doc);
+				live.invalidate();
+				live.publish();
+				"ok";
+			case PErr(path, reason): '$path — $reason';
+		}
+	}
+
 	static function main() {
 		final canvas:CanvasElement = cast Browser.document.getElementById("canvas");
 		final doc = switch Parse.parse(haxe.Resource.getString(requested())) {
@@ -62,7 +83,10 @@ class Viewport {
 		final atlas = BmfAtlas.parse(haxe.Resource.getString("atlas-inter"));
 
 		final image = Browser.document.createImageElement();
-		image.addEventListener("load", () -> new Viewport(canvas, doc, atlas, image));
+		image.addEventListener("load", () -> {
+			live = new Viewport(canvas, doc, atlas, image);
+			untyped Browser.window.kernel = {open: open};
+		});
 		image.addEventListener("error", () -> throw "atlas texture failed to load");
 		image.src = "atlas/inter.png";
 	}

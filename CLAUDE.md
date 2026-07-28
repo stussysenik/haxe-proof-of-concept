@@ -42,6 +42,39 @@ say so plainly, and write it as a deferral line in `docs/DECISIONS.md` with the
 trigger that unblocks it. Push back on scope growth even when the idea is good —
 especially then.
 
+## The entry/exit map
+
+There is **one loop**, and every surface is an entry into it or an exit out of
+it. Nothing may open a second one. Before adding a feature, place it on this map;
+if it does not fit on an arrow, it is a new product, not a feature.
+
+```
+                  ┌──────────────── the loop (never leaves memory) ─────────────────┐
+   ENTRY          │                                                                 │       EXIT
+   ─────          │   document ──► Parse ──► solve ──► frames ──► draw               │       ────
+ templates ──────►│      ▲                                          │                │──► pixels (GPU canvas)
+ (fixtures/*.json)│      │                                          ▼                │──► HTML / Svelte (emit)
+ gen.mjs ────────►│      │                                       events              │──► frames.json (geometry)
+ (one sentence)   │      │                                          │                │──► app.ir.json (round trip)
+ drag / property ►│      └──────── Edits / Ops ◄─────────────────────┘                │
+ hand edit ──────►│                                                                  │
+                  └──────────────────────────────────────────────────────────────────┘
+```
+
+- **One way in for a document:** `platform.web.Viewport.open(json)` — exposed to
+  any shell as `window.kernel.open`. It is the real parser; it answers `"ok"` or
+  the same `(path, reason)` a fixture would fail with. The macOS app, the
+  template rail, and the generator all enter here. Do not add a second loader.
+- **One way in for a change:** an event becomes an `Op` (state) or an `Edit`
+  (document). Both are closed vocabularies. A feature that needs a new verb adds
+  one to a vocabulary and to `docs/IR.md`; it never bypasses them.
+- **Every exit is a pure function of the document.** Pixels, HTML, Svelte,
+  geometry and the round-tripped JSON are outputs — never sources. If a surface
+  holds state the document does not, it has broken the map.
+- **Shells are chrome, not loops.** `native/mac` owns a window, a rail, and a
+  status line. It reads documents and calls `kernel.open`. It must never parse,
+  solve, lay out, or store.
+
 ## Hard rules
 
 - **Core is renderer-blind.** Everything under `src/kernel/` compiles unchanged

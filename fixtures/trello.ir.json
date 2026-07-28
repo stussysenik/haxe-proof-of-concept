@@ -5,27 +5,40 @@
     "id": "root",
     "dir": "column",
     "gap": 16,
-    "padding": { "top": 16, "right": 16, "bottom": 16, "left": 16 },
+    "padding": { "top": 20, "right": 20, "bottom": 20, "left": 20 },
+    "style": { "fill": "#F1F2F4" },
     "children": [
       {
         "type": "frame",
-        "id": "header",
+        "id": "headerRow",
         "dir": "row",
         "gap": 8,
         "children": [
           {
             "type": "text",
-            "id": "boardTitle",
-            "content": "Kanban Board",
+            "id": "headerTitle",
+            "content": "Product Board",
             "size": 24,
             "weight": 700
           },
           {
             "type": "text",
-            "id": "cardCount",
-            "content": { "$bind": "totalCount" },
-            "size": 16,
-            "color": "#555555"
+            "id": "headerCount",
+            "content": "Cards: 7",
+            "color": "#6B778C"
+          },
+          {
+            "type": "frame",
+            "id": "headerSpacer",
+            "dir": "column",
+            "sizing": { "flexGrow": 1 },
+            "children": []
+          },
+          {
+            "type": "button",
+            "id": "addListBtn",
+            "label": "Add list",
+            "action": { "intent": "set", "target": "dummy", "value": "x" }
           }
         ]
       },
@@ -34,44 +47,122 @@
         "id": "boardRow",
         "dir": "row",
         "gap": 12,
+        "sizing": { "flexGrow": 1 },
         "children": [
+          {
+            "type": "frame",
+            "id": "colBacklog",
+            "dir": "column",
+            "gap": 8,
+            "padding": { "top": 10, "right": 10, "bottom": 10, "left": 10 },
+            "sizing": { "minHeight": 380, "flexGrow": 1 },
+            "style": { "fill": "#EBECF0", "cornerRadius": 12 },
+            "children": [
+              {
+                "type": "frame",
+                "id": "backlogHeader",
+                "dir": "row",
+                "gap": 4,
+                "children": [
+                  {
+                    "type": "text",
+                    "id": "backlogName",
+                    "content": "Backlog",
+                    "size": 15,
+                    "weight": 700
+                  },
+                  {
+                    "type": "text",
+                    "id": "backlogCount",
+                    "content": { "$bind": "countBacklog" },
+                    "size": 13,
+                    "color": "#6B778C"
+                  }
+                ]
+              },
+              {
+                "type": "each",
+                "id": "backlogCards",
+                "bind": "backlog",
+                "template": {
+                  "type": "frame",
+                  "id": "backlogCardTemplate",
+                  "dir": "column",
+                  "gap": 4,
+                  "padding": { "top": 10, "right": 10, "bottom": 10, "left": 10 },
+                  "style": { "fill": "#FFFFFF", "cornerRadius": 8, "borderWidth": 1, "borderColor": "#DFE1E6" },
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "backlogCardTitle",
+                      "content": { "$bind": "item.title" }
+                    },
+                    {
+                      "type": "text",
+                      "id": "backlogCardTag",
+                      "content": { "$bind": "item.tag" },
+                      "size": 11,
+                      "color": "#6B778C"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
           {
             "type": "frame",
             "id": "colTodo",
             "dir": "column",
             "gap": 8,
+            "padding": { "top": 10, "right": 10, "bottom": 10, "left": 10 },
+            "sizing": { "minHeight": 380, "flexGrow": 1 },
+            "style": { "fill": "#EBECF0", "cornerRadius": 12 },
             "children": [
               {
-                "type": "text",
-                "id": "todoHeading",
-                "content": "Todo",
-                "size": 20,
-                "weight": 600
+                "type": "frame",
+                "id": "todoHeader",
+                "dir": "row",
+                "gap": 4,
+                "children": [
+                  {
+                    "type": "text",
+                    "id": "todoName",
+                    "content": "To Do",
+                    "size": 15,
+                    "weight": 700
+                  },
+                  {
+                    "type": "text",
+                    "id": "todoCount",
+                    "content": { "$bind": "countTodo" },
+                    "size": 13,
+                    "color": "#6B778C"
+                  }
+                ]
               },
               {
                 "type": "each",
-                "id": "todoEach",
+                "id": "todoCards",
                 "bind": "todo",
                 "template": {
                   "type": "frame",
-                  "id": "todoCard",
+                  "id": "todoCardTemplate",
                   "dir": "column",
                   "gap": 4,
-                  "sizing": { "flexGrow": 1 },
-                  "style": { "fill": "#FFFFFF", "cornerRadius": 4, "borderWidth": 1, "borderColor": "#CCCCCC" },
+                  "padding": { "top": 10, "right": 10, "bottom": 10, "left": 10 },
+                  "style": { "fill": "#FFFFFF", "cornerRadius": 8, "borderWidth": 1, "borderColor": "#DFE1E6" },
                   "children": [
                     {
                       "type": "text",
-                      "id": "todoCard.title",
-                      "content": { "$bind": "item.title" },
-                      "weight": 500
+                      "id": "todoCardTitle",
+                      "content": { "$bind": "item.title" }
                     },
                     {
                       "type": "text",
-                      "id": "todoCard.tag",
+                      "id": "todoCardTag",
                       "content": { "$bind": "item.tag" },
-                      "size": 12,
-                      "color": "#777777"
+                      "size": 11,
+                      "color": "#6B778C"
                     }
                   ]
                 }
@@ -83,38 +174,55 @@
             "id": "colDoing",
             "dir": "column",
             "gap": 8,
+            "padding": { "top": 10, "right": 10, "bottom": 10, "left": 10 },
+            "sizing": { "minHeight": 380, "flexGrow": 1 },
+            "style": { "fill": "#EBECF0", "cornerRadius": 12 },
             "children": [
               {
-                "type": "text",
-                "id": "doingHeading",
-                "content": "Doing",
-                "size": 20,
-                "weight": 600
+                "type": "frame",
+                "id": "doingHeader",
+                "dir": "row",
+                "gap": 4,
+                "children": [
+                  {
+                    "type": "text",
+                    "id": "doingName",
+                    "content": "Doing",
+                    "size": 15,
+                    "weight": 700
+                  },
+                  {
+                    "type": "text",
+                    "id": "doingCount",
+                    "content": { "$bind": "countDoing" },
+                    "size": 13,
+                    "color": "#6B778C"
+                  }
+                ]
               },
               {
                 "type": "each",
-                "id": "doingEach",
+                "id": "doingCards",
                 "bind": "doing",
                 "template": {
                   "type": "frame",
-                  "id": "doingCard",
+                  "id": "doingCardTemplate",
                   "dir": "column",
                   "gap": 4,
-                  "sizing": { "flexGrow": 1 },
-                  "style": { "fill": "#FFFFFF", "cornerRadius": 4, "borderWidth": 1, "borderColor": "#CCCCCC" },
+                  "padding": { "top": 10, "right": 10, "bottom": 10, "left": 10 },
+                  "style": { "fill": "#FFFFFF", "cornerRadius": 8, "borderWidth": 1, "borderColor": "#DFE1E6" },
                   "children": [
                     {
                       "type": "text",
-                      "id": "doingCard.title",
-                      "content": { "$bind": "item.title" },
-                      "weight": 500
+                      "id": "doingCardTitle",
+                      "content": { "$bind": "item.title" }
                     },
                     {
                       "type": "text",
-                      "id": "doingCard.tag",
+                      "id": "doingCardTag",
                       "content": { "$bind": "item.tag" },
-                      "size": 12,
-                      "color": "#777777"
+                      "size": 11,
+                      "color": "#6B778C"
                     }
                   ]
                 }
@@ -126,38 +234,55 @@
             "id": "colDone",
             "dir": "column",
             "gap": 8,
+            "padding": { "top": 10, "right": 10, "bottom": 10, "left": 10 },
+            "sizing": { "minHeight": 380, "flexGrow": 1 },
+            "style": { "fill": "#EBECF0", "cornerRadius": 12 },
             "children": [
               {
-                "type": "text",
-                "id": "doneHeading",
-                "content": "Done",
-                "size": 20,
-                "weight": 600
+                "type": "frame",
+                "id": "doneHeader",
+                "dir": "row",
+                "gap": 4,
+                "children": [
+                  {
+                    "type": "text",
+                    "id": "doneName",
+                    "content": "Done",
+                    "size": 15,
+                    "weight": 700
+                  },
+                  {
+                    "type": "text",
+                    "id": "doneCount",
+                    "content": { "$bind": "countDone" },
+                    "size": 13,
+                    "color": "#6B778C"
+                  }
+                ]
               },
               {
                 "type": "each",
-                "id": "doneEach",
+                "id": "doneCards",
                 "bind": "done",
                 "template": {
                   "type": "frame",
-                  "id": "doneCard",
+                  "id": "doneCardTemplate",
                   "dir": "column",
                   "gap": 4,
-                  "sizing": { "flexGrow": 1 },
-                  "style": { "fill": "#FFFFFF", "cornerRadius": 4, "borderWidth": 1, "borderColor": "#CCCCCC" },
+                  "padding": { "top": 10, "right": 10, "bottom": 10, "left": 10 },
+                  "style": { "fill": "#FFFFFF", "cornerRadius": 8, "borderWidth": 1, "borderColor": "#DFE1E6" },
                   "children": [
                     {
                       "type": "text",
-                      "id": "doneCard.title",
-                      "content": { "$bind": "item.title" },
-                      "weight": 500
+                      "id": "doneCardTitle",
+                      "content": { "$bind": "item.title" }
                     },
                     {
                       "type": "text",
-                      "id": "doneCard.tag",
+                      "id": "doneCardTag",
                       "content": { "$bind": "item.tag" },
-                      "size": 12,
-                      "color": "#777777"
+                      "size": 11,
+                      "color": "#6B778C"
                     }
                   ]
                 }
@@ -168,57 +293,76 @@
       },
       {
         "type": "frame",
-        "id": "composer",
+        "id": "composerRow",
         "dir": "row",
         "gap": 8,
         "children": [
           {
             "type": "input",
-            "id": "draft.title",
+            "id": "draftTitleInput",
             "bind": "draft.title",
             "placeholder": "Card title",
             "sizing": { "flexGrow": 1 }
           },
           {
             "type": "input",
-            "id": "draft.tag",
+            "id": "draftTagInput",
             "bind": "draft.tag",
             "placeholder": "Tag",
             "sizing": { "flexGrow": 1 }
           },
           {
             "type": "button",
-            "id": "addButton",
-            "label": "Add",
-            "action": { "intent": "append", "target": "todo", "from": "draft" },
-            "sizing": { "width": 80 }
+            "id": "addCardBtn",
+            "label": "Add card",
+            "action": { "intent": "append", "target": "backlog", "from": "draft" }
           }
         ]
       }
     ]
   },
   "state": {
-    "doing": [
+    "backlog": [
       {
-        "tag": "Design",
-        "title": "Design UI"
+        "tag": "Setup",
+        "title": "Setup project repo"
+      },
+      {
+        "tag": "Planning",
+        "title": "Define MVP"
       }
     ],
-    "done": [],
+    "doing": [
+      {
+        "tag": "Testing",
+        "title": "Write unit tests"
+      }
+    ],
+    "done": [
+      {
+        "tag": "Research",
+        "title": "Gather requirements"
+      }
+    ],
     "draft": {
       "tag": "",
       "title": ""
     },
     "todo": [
       {
-        "tag": "Docs",
-        "title": "Write spec"
+        "tag": "Design",
+        "title": "Design login UI"
       },
       {
-        "tag": "Code",
-        "title": "Implement parser"
+        "tag": "Backend",
+        "title": "Implement auth API"
       }
-    ],
-    "totalCount": 3
-  }
+    ]
+  },
+  "derived": [
+    { "key": "countBacklog", "op": "count", "of": "backlog" },
+    { "key": "countTodo", "op": "count", "of": "todo" },
+    { "key": "countDoing", "op": "count", "of": "doing" },
+    { "key": "countDone", "op": "count", "of": "done" }
+  ]
 }

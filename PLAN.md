@@ -86,6 +86,7 @@ Hard rules (the paradigms, enforced from day one):
 | M8 author-time canvas | landed — drag → IR edit → re-solve → re-emit, **with the surface** | `verify.sh m8` |
 | publish | landed — seven apps + the executable IR spec as a static site | `verify.sh publish` |
 | generation | landed — one sentence → a document the kernel accepts | `verify.sh publish` |
+| macOS app | landed — one window, one canvas, a template rail; `scripts/mac.sh` | `verify.sh publish` |
 
 `./scripts/verify.sh publish` — 1246 asserts, green on interp, node JS and hxcpp, plus
 one browser smoke that reads the drawing buffer back, an emit run that writes
