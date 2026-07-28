@@ -88,8 +88,9 @@ Hard rules (the paradigms, enforced from day one):
 | generation | landed — one sentence → a document the kernel accepts | `verify.sh publish` |
 | studio 1–3: themes | landed — `app = document × theme`, one board, three themes | `verify.sh theme` |
 | macOS app | landed — one window, one canvas, a template rail; `scripts/mac.sh` | `verify.sh publish` |
+| `where` on derivations | landed — one collection, three statuses, two totals moving apart | `verify.sh publish` |
 
-`./scripts/verify.sh publish` — 1246 asserts, green on interp, node JS and hxcpp, plus
+`./scripts/verify.sh publish` — 1756 asserts, green on interp, node JS and hxcpp, plus
 one browser smoke that reads the drawing buffer back, an emit run that writes
 every fixture out as real source under `dist/`, and a fidelity pass in which the
 browser is checked against the solver to within half a pixel — including

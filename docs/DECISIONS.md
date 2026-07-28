@@ -682,3 +682,41 @@ architectural choice. Newest last.
   DreamCoder), macro expansion vs. re-editability, design-token levels and their
   licences, incremental computation for `derived`. The token-licence question in
   particular gates the theme corpus and is unanswered.
+
+- 2026-07-28 — **`where` — a predicate on a derivation, and the fixture that
+  needed it.** Built, not deferred: the entry above priced it as one field in
+  `DerivedEntry`, one filter in `Derive.items`, plus `Parse`/`Write` and the
+  `docs/IR.md` table, and that is exactly what it cost. `"where": {"field":
+  "status", "is": "open"}` restricts the collection a `sum` or `count` reads;
+  absent means the whole collection, so every existing document is unchanged.
+  Three things were held to on purpose. **The op list did not grow** — `Derive`'s
+  own rule (a third op is a protocol decision, not a convenience) is untouched,
+  and the state vocabulary did not grow either, because a status transition is
+  `setAt` writing one field on one record, which has existed since M4.
+  **String equality is the whole predicate** — no comparison operators, no
+  conjunction, no arithmetic between derived keys; each of those is a step into
+  the expression language `derived` exists to avoid, and the deferral above still
+  holds with its trigger (a document needing a *rate* rather than a partition).
+  **A record missing the field belongs to no partition** rather than to all of
+  them, so partitions never overlap and the sum of the parts is meaningful.
+  `fixtures/invoices.ir.json` is the document that was inexpressible before:
+  four invoices across three statuses, three totals, and a tap that moves money
+  from one to another. It is in the emit list, the fidelity gate and the site
+  beside the rest.
+
+- 2026-07-28 — **The fidelity gate now says when it nearly failed.** Adding
+  `invoices` put a 30px numeral on screen and the browser/solver delta jumped
+  from ~0.03px, where the whole corpus has always sat, to 0.44px against a 0.5px
+  gate. It is not a new bug and not the predicate's fault: the atlas and the
+  woff2 that ship together disagree on exactly one glyph, `5`, by 0.015 em — a
+  known and documented artefact mismatch (`web/atlas/README.md`), invisible until
+  a document set a five in large type. The error scales with type size, so the
+  same document at 34px would have failed. What was wrong was not the number but
+  that **a 0.44px pass and a 0.03px pass printed identically**. `scripts/fidelity.mjs`
+  now flags any app whose worst delta exceeds 60% of the tolerance and prints it
+  as a percentage of the gate. The asset itself is untouched: re-baking the atlas
+  or re-subsetting the face is font-pipeline work, explicitly out of scope, and
+  the trigger to do it is a document that legitimately needs type large enough to
+  cross the line. **The general rule this bought:** a gate that only ever prints
+  pass or fail hides its own margin, and a margin that is invisible is a
+  regression scheduled for a future session that will blame the wrong change.

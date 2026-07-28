@@ -1,0 +1,253 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "dir": "column",
+    "gap": 16,
+    "padding": 24,
+    "style": { "fill": "#F6F7F9" },
+    "children": [
+      {
+        "type": "frame",
+        "id": "header",
+        "dir": "row",
+        "gap": 12,
+        "padding": { "bottom": 4 },
+        "children": [
+          {
+            "type": "text",
+            "id": "header.title",
+            "content": "Receivables",
+            "size": 28,
+            "weight": 700,
+            "color": "#14141A"
+          },
+          {
+            "type": "frame",
+            "id": "header.spacer",
+            "dir": "row",
+            "sizing": { "flexGrow": 1 },
+            "children": []
+          },
+          {
+            "type": "text",
+            "id": "header.count",
+            "content": { "$bind": "count" },
+            "size": 28,
+            "weight": 500,
+            "color": "#6B6B78"
+          },
+          {
+            "type": "text",
+            "id": "header.countLabel",
+            "content": "invoices",
+            "size": 14,
+            "weight": 400,
+            "color": "#8A8A94"
+          }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "stats",
+        "dir": "grid",
+        "columns": 3,
+        "gap": 12,
+        "children": [
+          {
+            "type": "frame",
+            "id": "stat.open",
+            "dir": "column",
+            "gap": 6,
+            "padding": 16,
+            "style": { "fill": "#FFFFFF", "cornerRadius": 12, "borderWidth": 1, "borderColor": "#E3E4E9" },
+            "children": [
+              {
+                "type": "text",
+                "id": "stat.open.label",
+                "content": "Outstanding",
+                "size": 13,
+                "weight": 500,
+                "color": "#8A8A94"
+              },
+              {
+                "type": "text",
+                "id": "stat.open.value",
+                "content": { "$bind": "open" },
+                "size": 30,
+                "weight": 700,
+                "color": "#B45309"
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "stat.overdue",
+            "dir": "column",
+            "gap": 6,
+            "padding": 16,
+            "style": { "fill": "#FFFFFF", "cornerRadius": 12, "borderWidth": 1, "borderColor": "#E3E4E9" },
+            "children": [
+              {
+                "type": "text",
+                "id": "stat.overdue.label",
+                "content": "Overdue",
+                "size": 13,
+                "weight": 500,
+                "color": "#8A8A94"
+              },
+              {
+                "type": "text",
+                "id": "stat.overdue.value",
+                "content": { "$bind": "overdue" },
+                "size": 30,
+                "weight": 700,
+                "color": "#C0392B"
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "stat.paid",
+            "dir": "column",
+            "gap": 6,
+            "padding": 16,
+            "style": { "fill": "#FFFFFF", "cornerRadius": 12, "borderWidth": 1, "borderColor": "#E3E4E9" },
+            "children": [
+              {
+                "type": "text",
+                "id": "stat.paid.label",
+                "content": "Paid",
+                "size": 13,
+                "weight": 500,
+                "color": "#8A8A94"
+              },
+              {
+                "type": "text",
+                "id": "stat.paid.value",
+                "content": { "$bind": "paid" },
+                "size": 30,
+                "weight": 700,
+                "color": "#15803D"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "form",
+        "dir": "row",
+        "gap": 8,
+        "padding": 12,
+        "style": { "fill": "#FFFFFF", "cornerRadius": 10, "borderWidth": 1, "borderColor": "#E3E4E9" },
+        "children": [
+          {
+            "type": "input",
+            "id": "form.client",
+            "bind": "draft.client",
+            "placeholder": "Client",
+            "sizing": { "flexGrow": 2, "height": 36 }
+          },
+          {
+            "type": "input",
+            "id": "form.amount",
+            "bind": "draft.amount",
+            "placeholder": "Amount",
+            "sizing": { "flexGrow": 1, "height": 36 }
+          },
+          {
+            "type": "button",
+            "id": "form.add",
+            "label": "Raise",
+            "action": { "intent": "append", "target": "invoices", "from": "draft" },
+            "sizing": { "width": 88, "height": 36 }
+          }
+        ]
+      },
+      {
+        "type": "each",
+        "id": "rows",
+        "bind": "invoices",
+        "template": {
+          "type": "frame",
+          "id": "row",
+          "dir": "row",
+          "gap": 12,
+          "padding": { "top": 10, "right": 12, "bottom": 10, "left": 12 },
+          "style": { "fill": "#FFFFFF", "cornerRadius": 8, "borderWidth": 1, "borderColor": "#E3E4E9" },
+          "children": [
+            {
+              "type": "text",
+              "id": "row.client",
+              "content": { "$bind": "item.client" },
+              "size": 16,
+              "weight": 500,
+              "color": "#14141A"
+            },
+            {
+              "type": "frame",
+              "id": "row.spacer",
+              "dir": "row",
+              "sizing": { "flexGrow": 1 },
+              "children": []
+            },
+            {
+              "type": "text",
+              "id": "row.status",
+              "content": { "$bind": "item.status" },
+              "size": 13,
+              "weight": 500,
+              "color": "#8A8A94"
+            },
+            {
+              "type": "text",
+              "id": "row.amount",
+              "content": { "$bind": "item.amount" },
+              "size": 16,
+              "weight": 500,
+              "color": "#14141A"
+            },
+            {
+              "type": "button",
+              "id": "row.open",
+              "label": "Open",
+              "action": { "intent": "setAt", "target": "invoices", "field": "status", "value": "open" },
+              "sizing": { "width": 68, "height": 28 }
+            },
+            {
+              "type": "button",
+              "id": "row.overdue",
+              "label": "Overdue",
+              "action": { "intent": "setAt", "target": "invoices", "field": "status", "value": "overdue" },
+              "sizing": { "width": 88, "height": 28 }
+            },
+            {
+              "type": "button",
+              "id": "row.paid",
+              "label": "Paid",
+              "action": { "intent": "setAt", "target": "invoices", "field": "status", "value": "paid" },
+              "sizing": { "width": 68, "height": 28 }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "derived": [
+    { "key": "open", "op": "sum", "of": "invoices", "field": "amount", "where": { "field": "status", "is": "open" } },
+    { "key": "overdue", "op": "sum", "of": "invoices", "field": "amount", "where": { "field": "status", "is": "overdue" } },
+    { "key": "paid", "op": "sum", "of": "invoices", "field": "amount", "where": { "field": "status", "is": "paid" } },
+    { "key": "count", "op": "count", "of": "invoices" }
+  ],
+  "state": {
+    "draft": { "client": "", "amount": "", "status": "open" },
+    "invoices": [
+      { "id": "i1", "client": "Northwind Studio", "amount": "1240.00", "status": "open" },
+      { "id": "i2", "client": "Alder & Finch", "amount": "480.50", "status": "overdue" },
+      { "id": "i3", "client": "Cormorant Press", "amount": "2100.00", "status": "paid" },
+      { "id": "i4", "client": "Ravensworth Ltd", "amount": "375.00", "status": "open" }
+    ]
+  }
+}

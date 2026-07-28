@@ -87,8 +87,8 @@ class OpsTest extends Test {
 	// ── derivations ───────────────────────────────────────────────────────
 
 	static final TOTAL:Array<DerivedEntry> = [
-		{key: "total", derivation: Sum("records", "amount")},
-		{key: "n", derivation: Count("records")}
+		{key: "total", derivation: Sum("records", "amount"), where: null},
+		{key: "n", derivation: Count("records"), where: null}
 	];
 
 	function testSumAndCount() {
@@ -102,6 +102,57 @@ class OpsTest extends Test {
 		Assert.equals("1.50", Paths.get(Derive.apply(TOTAL, s), "total"));
 		Assert.equals("0.00", Paths.get(Derive.apply(TOTAL, {}), "total"));
 		Assert.equals("0", Paths.get(Derive.apply(TOTAL, {}), "n"));
+	}
+
+	// ── partitions ────────────────────────────────────────────────────────
+
+	/**
+		A business document is one list partitioned by status, summed per
+		partition. Without a predicate the only expressible document is a list
+		with one total under it, which is why every fixture came out a todo app.
+	**/
+	static final PARTITIONED:Array<DerivedEntry> = [
+		{key: "open", derivation: Sum("invoices", "amount"), where: {field: "status", value: "open"}},
+		{key: "paid", derivation: Sum("invoices", "amount"), where: {field: "status", value: "paid"}},
+		{key: "openCount", derivation: Count("invoices"), where: {field: "status", value: "open"}}
+	];
+
+	static function invoices():Dynamic {
+		return {
+			invoices: [
+				{title: "a", amount: "10.00", status: "open"},
+				{title: "b", amount: "2.50", status: "open"},
+				{title: "c", amount: "7.00", status: "paid"}
+			]
+		};
+	}
+
+	function testWherePartitionsOneListIntoOpposingTotals() {
+		final out = Derive.apply(PARTITIONED, invoices());
+		Assert.equals("12.50", Paths.get(out, "open"));
+		Assert.equals("7.00", Paths.get(out, "paid"));
+		Assert.equals("2", Paths.get(out, "openCount"));
+	}
+
+	/**
+		The demo that needs no caption: one record changes status, and the two
+		totals move in opposite directions by the same amount. `setAt` already
+		existed — a transition is a field write, not a new op.
+	**/
+	function testATransitionMovesBothTotalsByTheSameAmount() {
+		final s = Ops.apply(invoices(), intent("setAt", ["target" => "invoices", "field" => "status", "value" => "paid"], [0]));
+		final out = Derive.apply(PARTITIONED, s);
+		Assert.equals("2.50", Paths.get(out, "open"));
+		Assert.equals("17.00", Paths.get(out, "paid"));
+		Assert.equals("1", Paths.get(out, "openCount"));
+	}
+
+	function testWhereSkipsItemsMissingTheFieldAndSurvivesAnEmptyPartition() {
+		final s:Dynamic = {invoices: [{amount: "1.00"}, {amount: "2.00", status: "void"}]};
+		final out = Derive.apply(PARTITIONED, s);
+		Assert.equals("0.00", Paths.get(out, "open"));
+		Assert.equals("0.00", Paths.get(out, "paid"));
+		Assert.equals("0", Paths.get(out, "openCount"));
 	}
 
 	function testSumFormatsConsistentlyAcrossTargets() {

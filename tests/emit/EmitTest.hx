@@ -288,7 +288,7 @@ class EmitTest extends Test {
 	// -- every fixture, both targets -----------------------------------------
 
 	function testEveryFixtureEmitsOnBothTargets() {
-		for (name in ["ledger", "ledger-editorial", "todo", "instagram"]) {
+		for (name in ["ledger", "ledger-editorial", "todo", "instagram", "invoices"]) {
 			final d = doc(name);
 			Assert.isTrue(Html.emit(d).length > 200, '$name emits html');
 			Assert.isTrue(Svelte.emit(d).length > 200, '$name emits svelte');

@@ -175,10 +175,12 @@ class Write {
 	}
 
 	static function derivation(b:StringBuf, e:DerivedEntry):Void {
-		b.add(switch e.derivation {
-			case Sum(of, field): '{ "key": ${str(e.key)}, "op": "sum", "of": ${str(of)}, "field": ${str(field)} }';
-			case Count(of): '{ "key": ${str(e.key)}, "op": "count", "of": ${str(of)} }';
-		});
+		final op = switch e.derivation {
+			case Sum(of, field): '"key": ${str(e.key)}, "op": "sum", "of": ${str(of)}, "field": ${str(field)}';
+			case Count(of): '"key": ${str(e.key)}, "op": "count", "of": ${str(of)}';
+		};
+		final w = e.where == null ? "" : ', "where": { "field": ${str(e.where.field)}, "is": ${str(e.where.value)} }';
+		b.add('{ $op$w }');
 	}
 
 	// -- state ---------------------------------------------------------------

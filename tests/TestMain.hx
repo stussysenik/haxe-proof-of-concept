@@ -19,6 +19,7 @@ class TestMain {
 			new morph.MorphTest(),
 			new TodoAppTest(),
 			new InstagramAppTest(),
+			new InvoicesAppTest(),
 			new platform.SceneTest(),
 			new platform.AtlasTest(),
 			new emit.EmitTest(),

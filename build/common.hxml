@@ -19,8 +19,10 @@
 --resource fixtures/ledger-editorial.ir.json@ledger-editorial
 --resource fixtures/todo.ir.json@todo
 --resource fixtures/instagram.ir.json@instagram
+--resource fixtures/invoices.ir.json@invoices
 --resource fixtures/invalid/grid-missing-columns.ir.json@invalid/grid-missing-columns
 --resource fixtures/invalid/grid-bad-columns.ir.json@invalid/grid-bad-columns
+--resource fixtures/invalid/where-missing-is.ir.json@invalid/where-missing-is
 
 # A theme is a document, so it is a fixture like any other. `board` is the
 # trello board with roles in place of literal style; `theme-repaint` differs

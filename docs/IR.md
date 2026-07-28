@@ -283,6 +283,44 @@ Values a document declares instead of storing, recomputed after every step.
 object key order is not portable. `sum` totals in integer cents so every target
 prints the same string.
 
+| field | required | meaning |
+|---|---|---|
+| `key` | yes | where the result is written in state. Bind to it like any other value. |
+| `op` | yes | `sum` or `count`. A third op is a protocol decision, not a convenience. |
+| `of` | yes | the collection to read. |
+| `field` | for `sum` | the field to total. |
+| `where` | no | `{"field": …, "is": …}` — derive over the items whose `field` equals `is`, as a string. Absent means the whole collection. |
+
+`where` is what makes a business document expressible. Without it a collection
+has exactly one total under it, so every document comes out a list; with it, one
+collection partitioned by status gives outstanding against paid, and a record
+moving between them moves two numbers in opposite directions. The transition
+itself needs no new verb — it is `setAt`, writing one field on one record.
+
+```json ir:doc
+{
+	"version": 0,
+	"root": {"type": "text", "id": "open", "content": {"$bind": "open"}},
+	"state": {
+		"invoices": [
+			{"amount": "1240.00", "status": "open"},
+			{"amount": "2100.00", "status": "paid"}
+		]
+	},
+	"derived": [
+		{"key": "open", "op": "sum", "of": "invoices", "field": "amount", "where": {"field": "status", "is": "open"}},
+		{"key": "paid", "op": "sum", "of": "invoices", "field": "amount", "where": {"field": "status", "is": "paid"}},
+		{"key": "openCount", "op": "count", "of": "invoices", "where": {"field": "status", "is": "open"}}
+	]
+}
+```
+
+String equality is the whole of the predicate, and deliberately so: comparison
+operators, conjunction, or arithmetic between two derived keys would each be a
+step into an expression language, which is the one thing `derived` exists to
+avoid. A record missing the field belongs to no partition rather than to all of
+them, so the partitions of a collection never overlap.
+
 ## Resolved output
 
 `solve` returns a flat array of `{id, x, y, w, h, z, paint}` — absolute geometry,

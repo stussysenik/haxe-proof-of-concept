@@ -37,7 +37,7 @@ const ROOT = new URL("../dist/", import.meta.url).pathname;
 // this list rather than exempt from it because role resolution happens *before*
 // the solver: if a theme could ever move a box the browser did not move, this is
 // where it would be caught, in the same half-pixel terms as everything else.
-const APPS = ["ledger", "ledger-editorial", "todo", "instagram", "ledger-dragged", "trello", "trello-tuned", "board-default", "board-editorial", "board-terminal"];
+const APPS = ["ledger", "ledger-editorial", "todo", "instagram", "ledger-dragged", "invoices", "trello", "trello-tuned", "board-default", "board-editorial", "board-terminal"];
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" };
 
 // Sub-pixel: CSS rounds, the solver does not. Anything above this is a real
@@ -48,6 +48,15 @@ const TOL = 1.0;
 // resolves lengths in 1/64px units, so everything left is quantisation and the
 // odd hundredth of an em. A real layout bug is never this small.
 const GEOM = 0.5;
+
+// A pass with no margin is a failure that has not happened yet. The atlas and
+// the woff2 that ship together disagree on exactly one glyph — `5`, by 0.015 em
+// (see web/atlas/README.md) — so a document's worst delta scales with the size
+// of its largest text containing a five: 0.44px at 30px, past the gate at 34px.
+// A number this close to the line has to say so out loud, or the day it crosses
+// looks like a regression in whatever was edited last rather than the known
+// disagreement finally being asked a question big enough to expose it.
+const HEADROOM = 0.6;
 
 const server = createServer(async (req, res) => {
 	const rel = normalize(decodeURI(req.url.split("?")[0])).replace(/^(\.\.[/\\])+/, "");
@@ -168,7 +177,8 @@ for (const app of APPS) {
 			);
 		}
 	}
-	notes.push(`${app}: ${dump.frames.length} frames — worst delta ${worst.d.toFixed(2)}px${worst.id ? ` (${worst.id})` : ""}`);
+	const near = worst.d > GEOM * HEADROOM ? `  ← ${Math.round((worst.d / GEOM) * 100)}% of the ${GEOM}px gate` : "";
+	notes.push(`${app}: ${dump.frames.length} frames — worst delta ${worst.d.toFixed(2)}px${worst.id ? ` (${worst.id})` : ""}${near}`);
 }
 
 function fmt(b) {

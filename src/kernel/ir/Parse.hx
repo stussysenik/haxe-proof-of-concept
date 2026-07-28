@@ -82,10 +82,27 @@ class Parse {
 					case "sum": Sum(expectStr(require(spec, "of", p), '$p.of'), expectStr(require(spec, "field", p), '$p.field'));
 					case "count": Count(expectStr(require(spec, "of", p), '$p.of'));
 					case other: err('$p.op', 'unknown derivation "$other"');
-				}
+				},
+				where: predicate(spec, p)
 			});
 		}
 		return out;
+	}
+
+	/**
+		`"where": {"field": ..., "is": ...}` — the optional partition. String
+		equality is the whole of it; anything richer is an expression language,
+		which `derived` exists so the document does not need.
+	**/
+	static function predicate(spec:Dynamic, path:String):Null<Predicate> {
+		if (!Reflect.hasField(spec, "where"))
+			return null;
+		final p = '$path.where';
+		final w = expectObj(Reflect.field(spec, "where"), p);
+		return {
+			field: expectStr(require(w, "field", p), '$p.field'),
+			value: expectStr(require(w, "is", p), '$p.is')
+		};
 	}
 
 	static inline final VERSION = 0;

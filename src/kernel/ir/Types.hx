@@ -69,9 +69,23 @@ enum Derivation {
 	Count(of:String);
 }
 
+/**
+	An optional partition of the collection a derivation reads: keep the items
+	whose `field` equals `value` as a string. Equality and nothing else — every
+	business document is one list split by status and summed per split, and that
+	needs a predicate, not the expression language `derived` exists to avoid.
+**/
+typedef Predicate = {
+	final field:String;
+	final value:String;
+}
+
 typedef DerivedEntry = {
 	final key:String;
 	final derivation:Derivation;
+
+	/** The partition to derive over. `null` means the whole collection. **/
+	final where:Null<Predicate>;
 }
 
 enum Node {

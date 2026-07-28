@@ -95,6 +95,19 @@ class ParseTest extends Test {
 		Assert.equals("total", d[0].key);
 		Assert.same(Sum("records", "amount"), d[0].derivation);
 		Assert.same(Count("records"), d[1].derivation);
+		Assert.isNull(d[0].where, "no `where` is the whole collection, not an empty partition");
+	}
+
+	/** The partition is a predicate on the collection, not a change of op. **/
+	function testWherePartitionsADerivationWithoutGrowingTheOpList() {
+		final d = switch Parse.parse(haxe.Resource.getString("invoices")) {
+			case POk(doc): doc.derived;
+			case PErr(path, reason): throw 'invoices must parse: $path — $reason';
+		};
+		Assert.same(Sum("invoices", "amount"), d[0].derivation);
+		Assert.equals("status", d[0].where.field);
+		Assert.equals("open", d[0].where.value);
+		Assert.isNull(d[3].where, "the unpartitioned count is untouched");
 	}
 
 	function testEachCarriesTemplateWithDeleteIntent() {
@@ -156,7 +169,8 @@ class ParseTest extends Test {
 			"each-bind-not-string" => "$.root.children[0].bind",
 			"duplicate-id" => "$.root.children[1].id",
 			"unknown-intent" => "$.root.children[0].action.intent",
-			"missing-action-param" => "$.root.children[0].action"
+			"missing-action-param" => "$.root.children[0].action",
+			"where-missing-is" => "$.derived[0].where"
 		];
 		for (name => expectedPath in cases) {
 			switch Parse.parse(haxe.Resource.getString('invalid/$name')) {

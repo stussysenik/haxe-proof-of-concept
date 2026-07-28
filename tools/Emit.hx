@@ -23,7 +23,7 @@ class Emit {
 	// by `scripts/gen.mjs` and accepted by the kernel's own parser, round trip
 	// and solver. It is in this list, undistinguished from the rest, because
 	// that is the claim — a generated document is a document.
-	static final APPS = ["ledger", "ledger-editorial", "todo", "instagram", "trello"];
+	static final APPS = ["ledger", "ledger-editorial", "todo", "instagram", "trello", "invoices"];
 
 	/**
 		The viewport the fidelity gate compares at. One number in one place: the

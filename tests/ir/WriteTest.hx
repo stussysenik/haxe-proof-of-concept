@@ -20,7 +20,7 @@ import utest.Test;
 	the document does: identical geometry and identical emitted source.
 **/
 class WriteTest extends Test {
-	static final APPS = ["ledger", "ledger-editorial", "todo", "instagram"];
+	static final APPS = ["ledger", "ledger-editorial", "todo", "instagram", "invoices"];
 
 	static function doc(name:String):Doc {
 		return switch Parse.parse(haxe.Resource.getString(name)) {
@@ -103,6 +103,25 @@ class WriteTest extends Test {
 		for (i in 0...back.derived.length) {
 			Assert.equals(doc("ledger").derived[i].key, back.derived[i].key);
 			Assert.same(doc("ledger").derived[i].derivation, back.derived[i].derivation);
+		}
+	}
+
+	/**
+		A dropped predicate is invisible to geometry — the boxes are identical
+		and the money is wrong — so the partitions are asserted by name here
+		rather than left to the round-trip tests above.
+	**/
+	function testPartitionsSurviveTheRoundTrip() {
+		final back = reparse(doc("invoices"), "invoices");
+		for (i in 0...back.derived.length) {
+			final before = doc("invoices").derived[i].where;
+			final after = back.derived[i].where;
+			if (before == null) {
+				Assert.isNull(after, 'derived[$i] stays unpartitioned');
+			} else {
+				Assert.equals(before.field, after.field, 'derived[$i] keeps its field');
+				Assert.equals(before.value, after.value, 'derived[$i] keeps its value');
+			}
 		}
 	}
 }

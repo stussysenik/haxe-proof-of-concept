@@ -1,0 +1,8 @@
+{
+  "version": 0,
+  "root": { "type": "text", "id": "total", "content": { "$bind": "open" } },
+  "state": { "invoices": [] },
+  "derived": [
+    { "key": "open", "op": "sum", "of": "invoices", "field": "amount", "where": { "field": "status" } }
+  ]
+}
