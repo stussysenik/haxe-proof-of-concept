@@ -104,9 +104,15 @@ Two milestones remain, then 1.0.0:
 - **M7 — emit backends** *(landed)*. One document, arbitrary output. HTML and
   Svelte prove the seam; Vue/React/Angular are one small class each, built on
   demand, not speculatively.
+- **fidelity gate** *(landed)*. `scripts/fidelity.mjs` — the browser checked
+  against the kernel. Structure gated and green on all four fixtures; per-node
+  geometry reported. This is what makes the builder trustworthy rather than
+  merely pretty, so it landed before the builder rather than after.
 - **M8 — the author-time canvas.** Drag a frame → IR edit → re-solve → re-emit.
   The inverse of everything above, and the only genuinely novel thing on the
   list. It needs nothing new: M2 geometry and M4 hit-testing are the two halves.
+- **publish.** Four working apps at a URL, plus the IR spec. The format is the
+  asset, and a format nobody can read is not a format.
 
 Everything else — WebGPU, SSR/SSE, `screens`, Cassowary, native shells, more
 frameworks — is a deferral line in `docs/DECISIONS.md` with the trigger that
