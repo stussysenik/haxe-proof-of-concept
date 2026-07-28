@@ -18,5 +18,8 @@
 --resource fixtures/invalid/missing-action-param.ir.json@invalid/missing-action-param
 --resource fixtures/ledger-editorial.ir.json@ledger-editorial
 --resource fixtures/todo.ir.json@todo
+--resource fixtures/instagram.ir.json@instagram
+--resource fixtures/invalid/grid-missing-columns.ir.json@invalid/grid-missing-columns
+--resource fixtures/invalid/grid-bad-columns.ir.json@invalid/grid-bad-columns
 
 --resource web/atlas/inter.json@atlas-inter

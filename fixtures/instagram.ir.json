@@ -1,0 +1,109 @@
+{
+  "version": 0,
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "dir": "column",
+    "gap": 14,
+    "padding": 16,
+    "style": { "fill": "#0B0B0F" },
+    "children": [
+      {
+        "type": "frame",
+        "id": "head",
+        "dir": "row",
+        "gap": 10,
+        "children": [
+          { "type": "text", "id": "head.title", "content": "sovereign", "size": 22, "weight": 600, "color": "#FFFFFF" },
+          { "type": "frame", "id": "head.spacer", "dir": "row", "sizing": { "flexGrow": 1 }, "children": [] },
+          { "type": "text", "id": "head.count", "content": { "$bind": "posts" }, "size": 22, "weight": 400, "color": "#6E6E7A" }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "compose",
+        "dir": "row",
+        "gap": 8,
+        "padding": 8,
+        "style": { "fill": "#17171E", "cornerRadius": 10 },
+        "children": [
+          {
+            "type": "input",
+            "id": "compose.caption",
+            "bind": "draft.caption",
+            "placeholder": "Say something",
+            "sizing": { "flexGrow": 1, "height": 34 }
+          },
+          {
+            "type": "button",
+            "id": "compose.post",
+            "label": "Post",
+            "action": { "intent": "append", "target": "photos", "from": "draft" },
+            "sizing": { "width": 76, "height": 34 }
+          }
+        ]
+      },
+      {
+        "type": "frame",
+        "id": "grid",
+        "dir": "grid",
+        "columns": 3,
+        "gap": 6,
+        "children": [
+          {
+            "type": "each",
+            "id": "tiles",
+            "bind": "photos",
+            "template": {
+              "type": "frame",
+              "id": "tile",
+              "dir": "column",
+              "gap": 6,
+              "padding": 8,
+              "sizing": { "aspectRatio": 1 },
+              "style": { "fill": "#1E1E27", "cornerRadius": 10 },
+              "children": [
+                { "type": "text", "id": "tile.caption", "content": { "$bind": "item.caption" }, "size": 13, "weight": 500, "color": "#EDEDF2" },
+                { "type": "text", "id": "tile.heart", "content": { "$bind": "item.liked" }, "size": 13, "weight": 400, "color": "#FF5C8A" },
+                { "type": "frame", "id": "tile.fill", "dir": "column", "sizing": { "flexGrow": 1 }, "children": [] },
+                {
+                  "type": "frame",
+                  "id": "tile.foot",
+                  "dir": "row",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "tile.like",
+                      "label": "Like",
+                      "action": { "intent": "setAt", "target": "photos", "field": "liked", "value": "loved" },
+                      "sizing": { "width": 54, "height": 26 }
+                    },
+                    { "type": "frame", "id": "tile.gap", "dir": "row", "sizing": { "flexGrow": 1 }, "children": [] },
+                    {
+                      "type": "button",
+                      "id": "tile.drop",
+                      "label": "Del",
+                      "action": { "intent": "removeAt", "target": "photos" },
+                      "sizing": { "width": 44, "height": 26 }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "derived": [{ "key": "posts", "op": "count", "of": "photos" }],
+  "state": {
+    "draft": { "caption": "", "liked": "" },
+    "photos": [
+      { "caption": "dawn", "liked": "" },
+      { "caption": "grain", "liked": "loved" },
+      { "caption": "static", "liked": "" },
+      { "caption": "noon", "liked": "" }
+    ]
+  }
+}

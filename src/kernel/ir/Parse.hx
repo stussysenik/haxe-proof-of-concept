@@ -93,7 +93,7 @@ class Parse {
 			case "frame":
 				final kidsRaw:Array<Dynamic> = expectArr(require(o, "children", path), '$path.children');
 				final kids = [for (i in 0...kidsRaw.length) node(kidsRaw[i], '$path.children[$i]', seen)];
-				Frame(id, dir(require(o, "dir", path), '$path.dir'), optNum(o, "gap", path, 0, false), padding(o, path),
+				Frame(id, dir(o, path), optNum(o, "gap", path, 0, false), padding(o, path),
 					sizing(o, path), style(o, path), kids);
 
 			case "rect":
@@ -126,13 +126,22 @@ class Parse {
 		return id;
 	}
 
-	static function dir(raw:Dynamic, path:String):Dir {
-		return switch expectStr(raw, path) {
+	static function dir(o:Dynamic, path:String):Dir {
+		final p = '$path.dir';
+		return switch expectStr(require(o, "dir", path), p) {
 			case "row": Row;
 			case "column": Column;
 			case "stack": Stack;
-			case other: err(path, 'dir must be row|column|stack, got "$other"');
+			case "grid": Grid(columns(o, path));
+			case other: err(p, 'dir must be row|column|stack|grid, got "$other"');
 		}
+	}
+
+	/** A grid declares its columns; the count is part of the document. **/
+	static function columns(o:Dynamic, path:String):Int {
+		final n = expectNum(require(o, "columns", path), '$path.columns');
+		if (n < 1 || n != Std.int(n)) err('$path.columns', 'columns must be a whole number >= 1, got $n');
+		return Std.int(n);
 	}
 
 	static function content(raw:Dynamic, path:String):TextSource {

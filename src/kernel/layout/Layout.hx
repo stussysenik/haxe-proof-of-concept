@@ -30,14 +30,21 @@ class Layout {
 				final iw = Math.max(0, w - pad.left - pad.right);
 				final ih = Math.max(0, h - pad.top - pad.bottom);
 
-				if (dir == Stack) {
-					for (k in kids)
-						arrange(k, iw, ih, ix, iy, out, inputs, m);
-					return;
+				switch dir {
+					case Stack:
+						for (k in kids)
+							arrange(k, iw, ih, ix, iy, out, inputs, m);
+						return;
+					case Grid(cols):
+						grid(kids, cols, gap, ix, iy, iw, out, inputs, m);
+						return;
+					case _:
 				}
 
 				final row = dir == Row;
-				final sizes = [for (k in kids) size(k, m)];
+				// A column's children are as wide as the column — the one fact a
+				// nested grid needs before it can know its own height.
+				final sizes = [for (k in kids) size(k, m, row ? null : iw)];
 
 				var used = gap * (kids.length > 1 ? kids.length - 1 : 0);
 				var totalGrow = 0.0;
@@ -81,6 +88,38 @@ class Layout {
 	}
 
 	/**
+		Row-major flow into equal columns. The cell width is arithmetic, not a
+		search, which is what finally gives `aspectRatio` a definite side to
+		resolve against — a square tile is `{"aspectRatio": 1}` and nothing else.
+	**/
+	static function grid(kids:Array<Node>, cols:Int, gap:Float, ix:Float, iy:Float, iw:Float, out:Array<ResolvedFrame>,
+			inputs:Map<String, String>, m:Measurer):Void {
+		final cellW = Math.max(0, (iw - gap * (cols - 1)) / cols);
+		var y = iy;
+		var i = 0;
+		while (i < kids.length) {
+			final line = kids.slice(i, i + cols);
+			final heights = [for (k in line) cellHeight(k, m, cellW)];
+			var lineH = 0.0;
+			for (h in heights)
+				if (h > lineH)
+					lineH = h;
+			for (c in 0...line.length)
+				arrange(line[c], cellW, heights[c], ix + c * (cellW + gap), y, out, inputs, m);
+			y += lineH + gap;
+			i += cols;
+		}
+	}
+
+	/** A cell's width is imposed; its height is still its own business. **/
+	static function cellHeight(n:Node, m:Measurer, cellW:Float):Float {
+		final s = sizingOf(n);
+		final h = if (s.height != null) s.height else if (s.aspectRatio != null && s.aspectRatio > 0) cellW / s.aspectRatio else
+			contentSize(n, m, cellW).h;
+		return clamp(h, s.minHeight, s.maxHeight);
+	}
+
+	/**
 		Cross-axis rule: a **container stretches** to fill its parent's cross
 		axis unless it says otherwise, a **leaf keeps its content size**. That
 		is what makes `flexGrow` work at any nesting depth (a row nested in a
@@ -109,9 +148,15 @@ class Layout {
 
 	// ── sizing ────────────────────────────────────────────────────────────
 
-	/** The node's own size: content, overridden by `sizing`, then clamped. **/
-	static function size(n:Node, m:Measurer):TextSize {
-		final c = contentSize(n, m);
+	/**
+		The node's own size: content, overridden by `sizing`, then clamped.
+
+		`avail` is the width the node would be given if it stretched. Exactly
+		one branch reads it — a grid, whose height cannot be known without it —
+		so no other geometry moves.
+	**/
+	static function size(n:Node, m:Measurer, ?avail:Null<Float>):TextSize {
+		final c = contentSize(n, m, avail);
 		final s = sizingOf(n);
 
 		var w = num(s.width, c.w);
@@ -128,7 +173,7 @@ class Layout {
 		return {w: clamp(w, s.minWidth, s.maxWidth), h: clamp(h, s.minHeight, s.maxHeight)};
 	}
 
-	static function contentSize(n:Node, m:Measurer):TextSize {
+	static function contentSize(n:Node, m:Measurer, ?avail:Null<Float>):TextSize {
 		return switch n {
 			case Text(_, Lit(s), size, weight, _):
 				m.measure(s, size, weight);
@@ -145,11 +190,17 @@ class Layout {
 			case Rect(_, _, _), Each(_, _, _):
 				{w: 0, h: 0};
 
+			case Frame(_, Grid(cols), gap, pad, _, _, kids):
+				final inner = avail == null ? null : Math.max(0, avail - pad.left - pad.right);
+				final g = gridSize(kids, cols, gap, inner, m);
+				{w: g.w + pad.left + pad.right, h: g.h + pad.top + pad.bottom};
+
 			case Frame(_, dir, gap, pad, _, _, kids):
+				final childAvail = (dir == Column && avail != null) ? Math.max(0, avail - pad.left - pad.right) : null;
 				var main = 0.0;
 				var cross = 0.0;
 				for (k in kids) {
-					final s = size(k, m);
+					final s = size(k, m, childAvail);
 					final km = dir == Row ? s.w : s.h;
 					final kc = dir == Row ? s.h : s.w;
 					if (dir == Stack) {
@@ -167,6 +218,38 @@ class Layout {
 				final h = (dir == Row || dir == Stack) ? cross : main;
 				{w: w + pad.left + pad.right, h: h + pad.top + pad.bottom};
 		}
+	}
+
+	/**
+		A grid's intrinsic size. Without a definite width there are no columns
+		to speak of, so it measures as a single line — the honest degenerate
+		answer for a grid placed directly inside a `row`.
+	**/
+	static function gridSize(kids:Array<Node>, cols:Int, gap:Float, inner:Null<Float>, m:Measurer):TextSize {
+		if (inner == null) {
+			var w = 0.0;
+			var h = 0.0;
+			for (k in kids) {
+				final s = size(k, m);
+				w += s.w;
+				h = Math.max(h, s.h);
+			}
+			return {w: w + gap * (kids.length > 1 ? kids.length - 1 : 0), h: h};
+		}
+
+		final cellW = Math.max(0, (inner - gap * (cols - 1)) / cols);
+		var h = 0.0;
+		var i = 0;
+		while (i < kids.length) {
+			var lineH = 0.0;
+			for (k in kids.slice(i, i + cols))
+				lineH = Math.max(lineH, cellHeight(k, m, cellW));
+			h += lineH;
+			i += cols;
+			if (i < kids.length)
+				h += gap;
+		}
+		return {w: inner, h: h};
 	}
 
 	static function sizingOf(n:Node):Sizing {

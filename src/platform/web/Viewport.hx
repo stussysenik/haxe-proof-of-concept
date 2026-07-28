@@ -34,9 +34,24 @@ class Viewport {
 	var focus:Null<String> = null;
 	var queued = false;
 
+	/**
+		`?app=<name>` picks a document off the demo ladder. Every one of them is
+		a compiled-in fixture and none of them is known to the kernel — swapping
+		apps is a different string, not a different build.
+	**/
+	static final LADDER = ["instagram", "ledger", "todo"];
+
+	static function requested():String {
+		final q = Browser.location.search;
+		for (name in LADDER)
+			if (q.indexOf('app=$name') >= 0)
+				return name;
+		return LADDER[0];
+	}
+
 	static function main() {
 		final canvas:CanvasElement = cast Browser.document.getElementById("canvas");
-		final doc = switch Parse.parse(haxe.Resource.getString("ledger")) {
+		final doc = switch Parse.parse(haxe.Resource.getString(requested())) {
 			case POk(d): d;
 			case PErr(path, reason): throw 'document rejected at $path: $reason';
 		};

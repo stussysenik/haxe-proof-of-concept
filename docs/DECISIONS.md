@@ -91,3 +91,19 @@ architectural choice. Newest last.
   single-line, left-aligned from the box origin (there is no alignment field in the
   IR); overflow is still visible, so there is no clipping or scrolling. Both are
   protocol decisions, and neither is a renderer workaround.
+- 2026-07-28 — `Dir` gains `Grid(columns)` (`"dir": "grid"`, integer `columns >= 1`),
+  found by authoring the instagram fixture: an `each` splays into one direction, so
+  a media grid was inexpressible and chunking state into rows would have been an app
+  special-case. Columns are **declared, never measured** — a line break is a property
+  of the document, identical under any measurer on any target, and the cell width is
+  arithmetic rather than a search.
+- 2026-07-28 — A grid cell's width is imposed by the grid, which is what finally gives
+  `aspectRatio` a definite side: a square tile is `{"aspectRatio": 1}` and nothing
+  else. `size`/`contentSize` therefore take the available width; exactly one branch
+  (the grid) reads it, so no other geometry moved. A grid whose width is not yet
+  definite (directly inside a `row`) measures as a single line — the honest degenerate
+  answer, recorded rather than papered over.
+- 2026-07-28 — The web viewport picks its document with `?app=<name>` off a compiled-in
+  ladder (instagram | ledger | todo). Swapping apps is a different string, not a
+  different build — which is the whole claim, made visible.
+

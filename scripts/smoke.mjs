@@ -45,7 +45,9 @@ await page.addInitScript(() => {
 	};
 });
 
-await page.goto(url, { waitUntil: "load" });
+// The colour assertions below are the ledger's, so the ledger is what this
+// loads. The other documents on the ladder are checked for ink, not for taste.
+await page.goto(`${url}?app=ledger`, { waitUntil: "load" });
 await page.waitForFunction(() => {
 	const c = document.getElementById("canvas");
 	return c && c.width > 0 && c.getContext("webgl2") != null;
@@ -53,7 +55,7 @@ await page.waitForFunction(() => {
 // Let the app's own requestAnimationFrame render land.
 await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-const seen = await page.evaluate(() => {
+const sample = () => page.evaluate(() => {
 	const c = document.getElementById("canvas");
 	const gl = c.getContext("webgl2");
 	const px = new Uint8Array(c.width * c.height * 4);
@@ -75,10 +77,23 @@ const seen = await page.evaluate(() => {
 	return { colours: colours.size, hash, blue, ink, pixels: px.length / 4 };
 });
 
+const seen = await sample();
+
 const expect = (ok, what) => ok || problems.push(`assertion: ${what}`);
 expect(seen.colours > 8, `canvas is blank (${seen.colours} distinct colours)`);
 expect(seen.blue > 200, `no button chrome on screen (${seen.blue} px)`);
 expect(seen.ink > 100, `no glyph ink on screen (${seen.ink} px)`);
+
+// The rest of the demo ladder: a different document, the same build, nothing
+// in the kernel that knows which app it is. Their geometry is already pinned
+// exactly by the unit suite on three targets — all the browser owes them is
+// proof that they reach the GPU without erroring.
+for (const app of ["instagram", "todo"]) {
+	await page.goto(`${url}?app=${app}`, { waitUntil: "load" });
+	await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+	const shot = await sample();
+	expect(shot.colours > 8, `${app} drew a blank canvas (${shot.colours} distinct colours)`);
+}
 
 await browser.close();
 server.close();

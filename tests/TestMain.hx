@@ -8,11 +8,13 @@ class TestMain {
 			new layout.ExpandTest(),
 			new layout.LayoutTest(),
 			new layout.LedgerLayoutTest(),
+			new layout.GridTest(),
 			new state.OpsTest(),
 			new input.HitTestTest(),
 			new AppTest(),
 			new morph.MorphTest(),
 			new TodoAppTest(),
+			new InstagramAppTest(),
 			new platform.SceneTest(),
 			new platform.AtlasTest()
 		]);

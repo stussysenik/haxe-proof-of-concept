@@ -4,5 +4,7 @@
 -js web/app.js
 
 # The app and its font are compiled in; the page fetches only the atlas texture.
+--resource fixtures/instagram.ir.json@instagram
 --resource fixtures/ledger.ir.json@ledger
+--resource fixtures/todo.ir.json@todo
 --resource web/atlas/inter.json@atlas-inter

@@ -11,6 +11,13 @@ enum Dir {
 	Row;
 	Column;
 	Stack;
+
+	/**
+		Row-major flow into `columns` equal columns. Declared, never measured:
+		a line break is a property of the document, so the same document grids
+		identically under any measurer, on any target.
+	**/
+	Grid(columns:Int);
 }
 
 /** Where a Text leaf gets its content. **/
