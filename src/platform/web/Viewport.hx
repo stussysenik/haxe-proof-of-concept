@@ -12,6 +12,7 @@ import kernel.ir.Types;
 import kernel.layout.Types.Paint;
 import kernel.layout.Types.ResolvedFrame;
 import kernel.state.Store;
+import kernel.author.Edits;
 
 /**
 	The browser's whole job: size a canvas, turn pointers and keys into the
@@ -33,6 +34,9 @@ class Viewport {
 	var frames:Array<ResolvedFrame> = [];
 	var focus:Null<String> = null;
 	var queued = false;
+
+	/** The author-time surface. Off until asked for: the canvas runs the app first. **/
+	final author = new Author();
 
 	/**
 		`?app=<name>` picks a document off the demo ladder. Every one of them is
@@ -74,9 +78,12 @@ class Viewport {
 
 		Browser.window.addEventListener("resize", () -> resize());
 		canvas.addEventListener("pointerdown", (e:PointerEvent) -> pointer(e));
+		canvas.addEventListener("pointermove", (e:PointerEvent) -> hover(e));
+		canvas.addEventListener("pointerup", (e:PointerEvent) -> drop(e));
 		Browser.window.addEventListener("keydown", (e:KeyboardEvent) -> key(e));
 
 		resize();
+		publish();
 	}
 
 	// ── the loop ──────────────────────────────────────────────────────────
@@ -106,14 +113,40 @@ class Viewport {
 	function render():Void {
 		final vp = viewport();
 		frames = App.frames(store.doc, store.state, vp, measurer);
-		gl.draw(Scene.pack(Scene.build(frames, atlas)), vp.w, vp.h, BACKGROUND);
+		final instances = Scene.build(frames, atlas);
+		for (i in author.overlay(store.doc, frames))
+			instances.push(i);
+		gl.draw(Scene.pack(instances), vp.w, vp.h, BACKGROUND);
+
+		// The third artefact: what the document resolves to at this size. It is
+		// published for the same reason `dist/` ships `frames.json` beside the
+		// page — geometry is an output of the document, and showing it is how you
+		// see that the drag moved a node rather than a rectangle.
+		if (author.editing)
+			show("frames", haxe.Json.stringify({
+				viewport: vp,
+				frames: [for (f in frames) {id: f.id, x: f.x, y: f.y, w: f.w, h: f.h}]
+			}, null, "\t"));
 	}
 
 	// ── events are intents ────────────────────────────────────────────────
 
 	function pointer(e:PointerEvent):Void {
 		final box = canvas.getBoundingClientRect();
-		final hit = HitTest.interactive(frames, e.clientX - box.left, e.clientY - box.top);
+		final px = e.clientX - box.left;
+		final py = e.clientY - box.top;
+
+		// In author mode a press grabs geometry rather than firing an intent.
+		// The two never overlap: you are either using the app or editing it, and
+		// a canvas that guessed between them would misfire on every other click.
+		if (author.editing) {
+			canvas.setPointerCapture(e.pointerId);
+			author.press(store.doc, frames, px, py);
+			invalidate();
+			return;
+		}
+
+		final hit = HitTest.interactive(frames, px, py);
 
 		focus = hit == null ? null : switch hit.paint {
 			case PInput(_, _, _): hit.id;
@@ -126,12 +159,81 @@ class Viewport {
 			invalidate();
 	}
 
+	function hover(e:PointerEvent):Void {
+		if (!author.editing)
+			return;
+		final box = canvas.getBoundingClientRect();
+		author.move(frames, e.clientX - box.left, e.clientY - box.top);
+		invalidate();
+	}
+
+	/**
+		Where the loop closes: pixels became an edit, the edit becomes a document,
+		and the document is re-solved and re-drawn. The state rides through
+		untouched — the app you were using is the app you just rearranged.
+	**/
+	function drop(e:PointerEvent):Void {
+		if (!author.editing || !author.holding)
+			return;
+		final edit = author.release(store.doc, frames);
+		if (edit == null) {
+			invalidate();
+			return;
+		}
+		switch Edits.apply(store.doc, edit) {
+			case EOk(next):
+				store = store.withDoc(next);
+				publish();
+			case EErr(reason):
+				Browser.console.warn('edit refused: $reason');
+		}
+		invalidate();
+	}
+
+	/**
+		The document, and what it emits, beside the canvas. This is the claim the
+		demo has to make visible: the drag did not produce a picture of an app, it
+		produced a document — one that re-opens, re-solves and re-emits. The page
+		is emitted without a face here; the panel is for reading, and the inlined
+		font that makes `dist/` self-measuring would be several screens of base64.
+	**/
+	function publish():Void {
+		show("ir", kernel.ir.Write.write(store.doc));
+		show("html", kernel.emit.target.Html.emit(store.doc));
+	}
+
+	static function show(id:String, text:String):Void {
+		final el = Browser.document.getElementById(id);
+		if (el != null)
+			el.textContent = text;
+	}
+
 	/**
 		An input has no cursor and no selection in v0, so typing is append and
 		backspace is truncate. Both go through the same event the kernel
 		already understands — the viewport never edits state itself.
 	**/
 	function key(e:KeyboardEvent):Void {
+		if (e.key == "e" && (e.metaKey || e.ctrlKey)) {
+			e.preventDefault();
+			author.toggle();
+			final body = Browser.document.body;
+			if (author.editing)
+				body.classList.add("editing");
+			else
+				body.classList.remove("editing");
+			// The panel takes width from the canvas, so the document re-solves at
+			// the smaller viewport — resize, not just redraw.
+			resize();
+			return;
+		}
+		if ((e.key == "z") && (e.metaKey || e.ctrlKey)) {
+			e.preventDefault();
+			store = store.undo();
+			publish();
+			invalidate();
+			return;
+		}
 		if (focus == null)
 			return;
 		final current = value(focus);

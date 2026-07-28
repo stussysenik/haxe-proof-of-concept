@@ -265,3 +265,25 @@ architectural choice. Newest last.
   laid out its width. Both now render `App.initial(doc)`, the same state the
   solver resolves against. **Deferred with trigger:** the Svelte runtime still
   does not re-derive after a dispatch; wire that when the runtime ships.
+- 2026-07-28 — **The canvas surface, and the mode it needs.** M8 landed the
+  semantics of a drag and deliberately left the drawn half out. It is in now,
+  entirely under `src/platform/web/` — `Author.hx` holds the transient gesture
+  state and turns `Drag.drop`'s answer into what you see: the frame under the
+  cursor, the ghost of what you hold, the container that would receive it, and a
+  slot line for where in that container it would land. **Nothing it holds
+  survives the drop.** The drop yields an `Edit`, the edit yields a document,
+  and the document is the only thing that persists — a canvas keeping its own
+  model of the layout beside the document is the failure this project exists to
+  avoid. Two consequences worth naming: the grabbed frame is never drawn at the
+  pointer, because a drag here cannot mean "put it at these coordinates"; and
+  dropping into one row highlights *every* row, because the edit is to the
+  template. **Run and author are separate modes** (`⌘E`), because a press cannot
+  be both an intent and a grab without guessing, and a canvas that guesses
+  misfires on every other click.
+- 2026-07-28 — **One undo stack over data and layout.** `Store.history` now
+  remembers the document alongside the state, and `Store.withDoc` swaps a
+  document under the state the app is already in. Both follow from the same
+  claim: at author time typing and dragging are the same kind of event, so ⌘Z
+  must mean "undo the last thing I did" and not "undo the last thing of one
+  particular kind". The state surviving a layout edit is the demonstrable half —
+  a layout you rearranged is still the app you were using, not a reload of it.

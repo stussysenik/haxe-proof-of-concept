@@ -83,7 +83,7 @@ Hard rules (the paradigms, enforced from day one):
 | M6 native proof | folded into every gate already (hxcpp runs the full suite) | `verify.sh m3` |
 | M7 emit backends | landed — HTML + Svelte from one seam, IR unchanged | `verify.sh m7` |
 | fidelity gate | landed — structure **and geometry** gated to 0.5px | `verify.sh m7` |
-| M8 author-time canvas | landed — drag → IR edit → re-solve → re-emit | `verify.sh m8` |
+| M8 author-time canvas | landed — drag → IR edit → re-solve → re-emit, **with the surface** | `verify.sh m8` |
 | publish | landed — five apps + the executable IR spec as a static site | `verify.sh publish` |
 
 `./scripts/verify.sh publish` — 1246 asserts, green on interp, node JS and hxcpp, plus
@@ -130,7 +130,12 @@ two together is a stream of documents, not a milestone here.
   document a layout rather than a screenshot. The canvas *surface* (the drawn
   handles and drop highlights) is a viewport concern and is not the milestone;
   the semantics it would drive are, and they are gated on three targets plus the
-  browser.
+  browser. **The surface landed afterwards** (`platform.web.Author`, `⌘E`): the
+  drawn handles, the drop highlight, the slot line, and the document and its
+  emitted source updating beside the canvas under the gesture. It is gated by
+  `scripts/canvas.mjs`, which presses, drags, releases and undoes over the
+  solver's real geometry and then asks whether the node was reparented — not
+  whether the picture changed.
 - **publish** *(landed)*. `dist/` is the site: five standalone apps, each
   shipping its own `app.ir.json` beside its outputs, plus `docs/IR.md` rendered
   at `spec.html`. The format is the asset, and a format nobody can read is not

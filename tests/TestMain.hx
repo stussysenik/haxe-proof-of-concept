@@ -12,6 +12,7 @@ class TestMain {
 			new layout.LedgerLayoutTest(),
 			new layout.GridTest(),
 			new state.OpsTest(),
+			new state.StoreTest(),
 			new input.HitTestTest(),
 			new AppTest(),
 			new morph.MorphTest(),

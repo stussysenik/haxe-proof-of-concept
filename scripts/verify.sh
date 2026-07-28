@@ -45,8 +45,16 @@ emit() {
 	done
 }
 
+# The author-time canvas, driven as a person drives it: press, drag, release,
+# undo. The semantics are already gated on three targets — this proves the
+# surface is wired to them and that what comes out is still a document.
+canvas() {
+	echo "== $m: author-time canvas (scripted drag) =="
+	node scripts/canvas.mjs
+}
+
 # Does the browser lay out the emitted document the way the kernel says it does?
-# Structure is gated; per-node geometry is reported. See scripts/fidelity.mjs.
+# Structure and per-node geometry are both gated. See scripts/fidelity.mjs.
 fidelity() {
 	echo "== $m: layout fidelity (browser vs solver) =="
 	node scripts/fidelity.mjs
@@ -66,15 +74,23 @@ case "$m" in
 		suite
 		smoke
 		;;
-	m7 | m8)
+	m7)
 		suite
 		smoke
+		emit
+		fidelity
+		;;
+	m8)
+		suite
+		smoke
+		canvas
 		emit
 		fidelity
 		;;
 	publish)
 		suite
 		smoke
+		canvas
 		emit
 		fidelity
 		site

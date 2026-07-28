@@ -10,17 +10,87 @@
 				margin: 0;
 				height: 100%;
 				background: #f6f8fa;
+				font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
 			}
-			/* The canvas is the entire application surface. There is no DOM UI. */
+			/* The canvas is the entire application surface. There is no DOM UI —
+			   the panel is not the app, it is the app's source, and it appears
+			   only while you are editing. */
 			#canvas {
 				display: block;
 				width: 100%;
 				height: 100%;
+				touch-action: none;
+			}
+			body.editing #canvas {
+				width: 60%;
+			}
+
+			#hint {
+				position: fixed;
+				left: 16px;
+				bottom: 16px;
+				margin: 0;
+				padding: 6px 10px;
+				border-radius: 6px;
+				background: #ffffffcc;
+				color: #57606a;
+				pointer-events: none;
+			}
+			body.editing #hint::after {
+				content: " — editing: drag a frame into another container";
+				color: #1a7f4e;
+			}
+
+			#source {
+				display: none;
+				position: fixed;
+				top: 0;
+				right: 0;
+				width: 40%;
+				height: 100%;
+				box-sizing: border-box;
+				border-left: 1px solid #d0d7de;
+				background: #fff;
+				overflow: auto;
+			}
+			body.editing #source {
+				display: block;
+			}
+			#source h2 {
+				position: sticky;
+				top: 0;
+				margin: 0;
+				padding: 8px 12px;
+				font-size: 11px;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: #57606a;
+				background: #f6f8fa;
+				border-bottom: 1px solid #d0d7de;
+			}
+			#source pre {
+				margin: 0;
+				padding: 12px;
+				white-space: pre-wrap;
+				word-break: break-word;
+				color: #24292f;
 			}
 		</style>
 	</head>
 	<body>
 		<canvas id="canvas"></canvas>
+		<p id="hint">⌘E edit · ⌘Z undo</p>
+		<!-- Not a preview pane: this is the document the drag rewrites, and the
+		     source that document emits. Watching both change under a gesture is
+		     the whole claim — the edit produced an app, not a picture of one. -->
+		<aside id="source">
+			<h2>app.ir.json — the document</h2>
+			<pre id="ir"></pre>
+			<h2>frames.json — what it resolves to</h2>
+			<pre id="frames"></pre>
+			<h2>index.html — what it emits</h2>
+			<pre id="html"></pre>
+		</aside>
 		<script src="app.js"></script>
 	</body>
 </html>
