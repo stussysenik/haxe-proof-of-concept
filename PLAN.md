@@ -84,12 +84,14 @@ Hard rules (the paradigms, enforced from day one):
 | M7 emit backends | landed — HTML + Svelte from one seam, IR unchanged | `verify.sh m7` |
 | fidelity gate | landed — structure gated, geometry reported | `verify.sh m7` |
 | M8 author-time canvas | landed — drag → IR edit → re-solve → re-emit | `verify.sh m8` |
+| publish | landed — five apps + the executable IR spec as a static site | `verify.sh publish` |
 
-`./scripts/verify.sh m8` — 1219 asserts, green on interp, node JS and hxcpp, plus
+`./scripts/verify.sh publish` — 1235 asserts, green on interp, node JS and hxcpp, plus
 one browser smoke that reads the drawing buffer back, an emit run that writes
 every fixture out as real source under `dist/`, and a fidelity pass in which the
 browser is checked against the solver — including `ledger-dragged`, the ledger
-after a real drag.
+after a real drag — and the assembly of `dist/` into a publishable site whose
+every link must resolve.
 
 **Every milestone is landed.** What is left is the product, not the thesis.
 
@@ -103,7 +105,11 @@ and not the number of backends: it is that the *document* survives being
 regenerated, hand-edited and drag-edited in any order. Everything shipping today
 generates code that is dead on arrival for the second edit.
 
-Two milestones remain, then 1.0.0:
+Every step below is landed. Of the frozen sentence, *by hand* and *by drag* are
+done and gated; what it still owes is *by prompt* — the generation loop, which
+`~/Desktop/ir-experiment` already has and which this kernel stays deliberately
+uncoupled from. It reaches the same protocol from the other side, so wiring the
+two together is a stream of documents, not a milestone here.
 
 - **M7 — emit backends** *(landed)*. One document, arbitrary output. HTML and
   Svelte prove the seam; Vue/React/Angular are one small class each, built on
@@ -122,8 +128,13 @@ Two milestones remain, then 1.0.0:
   handles and drop highlights) is a viewport concern and is not the milestone;
   the semantics it would drive are, and they are gated on three targets plus the
   browser.
-- **publish.** Four working apps at a URL, plus the IR spec. The format is the
-  asset, and a format nobody can read is not a format.
+- **publish** *(landed)*. `dist/` is the site: five standalone apps, each
+  shipping its own `app.ir.json` beside its outputs, plus `docs/IR.md` rendered
+  at `spec.html`. The format is the asset, and a format nobody can read is not
+  a format — so the spec is **executable**: every JSON block in it is run
+  through the real parser on all three targets, and an untagged block fails the
+  suite. What is left is a host, which is a decision about a URL rather than
+  about the kernel.
 
 Everything else — WebGPU, SSR/SSE, `screens`, Cassowary, native shells, more
 frameworks — is a deferral line in `docs/DECISIONS.md` with the trigger that

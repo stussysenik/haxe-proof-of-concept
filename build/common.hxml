@@ -22,4 +22,8 @@
 --resource fixtures/invalid/grid-missing-columns.ir.json@invalid/grid-missing-columns
 --resource fixtures/invalid/grid-bad-columns.ir.json@invalid/grid-bad-columns
 
+# The spec is a fixture too: every JSON block in it is run through the real
+# parser by tests/ir/SpecTest.hx, so a published format cannot drift.
+--resource docs/IR.md@ir-spec
+
 --resource web/atlas/inter.json@atlas-inter

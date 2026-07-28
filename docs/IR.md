@@ -1,0 +1,342 @@
+# The IR — v0
+
+A document is a JSON value. The kernel interprets it; it never special-cases any
+app built from it. Everything an app *is* — its layout, its data, its behaviour —
+is in the document, and the document survives being regenerated, hand-edited and
+drag-edited in any order. That property is the point of the format.
+
+This page is executable. Every JSON block below is extracted and run through the
+real parser on all three targets by `tests/ir/SpecTest.hx`, so an example that
+stops being true fails the build. Untagged JSON blocks are rejected by that test
+on purpose: nothing here is allowed to be merely plausible.
+
+## The smallest app
+
+```json ir:doc
+{
+	"version": 0,
+	"root": {
+		"type": "frame",
+		"id": "root",
+		"dir": "column",
+		"padding": 24,
+		"gap": 12,
+		"children": [
+			{"type": "text", "id": "title", "content": "Hello", "size": 28, "weight": 700}
+		]
+	}
+}
+```
+
+## Document
+
+| field | required | meaning |
+|---|---|---|
+| `version` | yes | must be `0`. A document declares the protocol it was written against. |
+| `root` | yes | the root node. |
+| `state` | no | initial app state: plain JSON, owned by the store. Defaults to `{}`. |
+| `derived` | no | declared derivations, applied in order after every step. Defaults to `[]`. |
+
+`state` is data, not a schema — the kernel does not type it. Bindings that do not
+resolve render empty rather than failing, so a half-streamed document still lays
+out.
+
+## Nodes
+
+Every node has a `type` and an `id`. Ids are non-empty and unique **across the
+whole document**; they are how the solver, the hit-test, the emitters and the
+edit vocabulary all agree on which thing is which.
+
+There are six types, and there is no seventh without a protocol decision.
+
+### `frame` — the only container
+
+```json ir:node
+{
+	"type": "frame",
+	"id": "toolbar",
+	"dir": "row",
+	"gap": 8,
+	"padding": {"top": 8, "right": 12, "bottom": 8, "left": 12},
+	"sizing": {"flexGrow": 1},
+	"style": {"fill": "#F4F4F5", "cornerRadius": 8},
+	"children": []
+}
+```
+
+| field | default | meaning |
+|---|---|---|
+| `dir` | — | `row`, `column`, `stack`, or `grid`. Required. |
+| `columns` | — | required when `dir` is `grid`: a whole number ≥ 1. |
+| `gap` | `0` | space between children. |
+| `padding` | `0` | a number for all four edges, or `{top,right,bottom,left}`. |
+| `sizing` | `{}` | see [Sizing](#sizing). |
+| `style` | `{}` | see [Style](#style). |
+| `children` | — | required array, possibly empty. |
+
+`stack` layers its children at the same origin. `grid` flows row-major into
+`columns` equal columns — the column count is **declared, never measured**, so
+the same document grids identically under any measurer on any target.
+
+### `rect`
+
+A box. `{"type": "rect", "id": …, "sizing": …, "style": …}` — no children, no
+content. Use it for rules, swatches, and media placeholders.
+
+```json ir:node
+{"type": "rect", "id": "divider", "sizing": {"height": 1}, "style": {"fill": "#E4E4E7"}}
+```
+
+### `text`
+
+```json ir:node
+{"type": "text", "id": "total", "content": {"$bind": "total"}, "size": 16, "weight": 600, "color": "#111111"}
+```
+
+| field | default | meaning |
+|---|---|---|
+| `content` | — | a literal string, or `{"$bind": "<path>"}`. Required. |
+| `size` | `14` | point size. |
+| `weight` | `400` | `100`–`900` in steps of `100`. |
+| `color` | `"#111111"` | `#RRGGBB`. |
+
+A text node has no `sizing`: its box is its content. That is why `Resize` on a
+text node is refused rather than quietly inventing a field.
+
+### `button`
+
+```json ir:node
+{
+	"type": "button",
+	"id": "add",
+	"label": "Add",
+	"action": {"intent": "append", "target": "records", "from": "draft"},
+	"sizing": {"width": 96}
+}
+```
+
+`action` names one op from the [vocabulary](#the-op-vocabulary) and supplies
+exactly that op's parameters — no more, no fewer. Every parameter is a string.
+
+### `input`
+
+```json ir:node
+{"type": "input", "id": "draft.title", "bind": "draft.title", "placeholder": "Title", "sizing": {"flexGrow": 1}}
+```
+
+Typing writes straight through `bind` into state; no action is involved. An
+input inside an `each` binds to `item.…`, which has no meaning outside its
+instance, so it is inert in v0 — per-row editing goes `loadAt` → draft →
+`replaceAt`.
+
+### `each` — bound collection
+
+```json ir:node
+{
+	"type": "each",
+	"id": "rows",
+	"bind": "records",
+	"template": {
+		"type": "frame",
+		"id": "row",
+		"dir": "row",
+		"gap": 8,
+		"children": [
+			{"type": "text", "id": "row.title", "content": {"$bind": "item.title"}},
+			{"type": "text", "id": "row.amount", "content": {"$bind": "item.amount"}}
+		]
+	}
+}
+```
+
+`each` instantiates `template` once per element of the bound array. An instance
+is *not* something the document contains: it exists only in the resolved output.
+So an author edit aimed at an instance lands on the template and every row
+changes with it, while reordering the rows themselves is a state op.
+
+## Values
+
+### Sizing
+
+`width`, `height`, `minWidth`, `maxWidth`, `minHeight`, `maxHeight`, `flexGrow`,
+`aspectRatio`. All are optional; an absent field is unconstrained, which is not
+the same as zero. All must be ≥ 0, and `aspectRatio` must be > 0.
+
+There is **no `x` or `y`**. Position is an output of the solver, and the format
+has nowhere to write one — which is what keeps an edited document a layout
+rather than a screenshot.
+
+### Style
+
+`fill`, `borderColor` (`#RRGGBB`), `cornerRadius`, `borderWidth` (≥ 0). Absent
+means unstyled.
+
+### Paths
+
+State is addressed by dot-path: `draft.title`, `records`. Inside an `each`,
+`item` addresses the current element and `index` its position. A path that does
+not resolve yields nothing rather than an error.
+
+## Behaviour
+
+### The loop
+
+```
+state' = step(doc, state, event)      # event is Tap(id) or TextInput(id, text)
+frames = solve(doc, state)            # pure: same inputs, same geometry
+```
+
+Nothing is retained between calls. Undo is keeping the previous value.
+
+### The op vocabulary
+
+An action's `intent` must be one of these, and it must supply that op's
+parameters exactly. A malformed app fails at load, not at tap time.
+
+| intent | parameters | effect |
+|---|---|---|
+| `append` | `target`, `from` | push a copy of the value at `from` onto the array at `target`, then blank `from` |
+| `removeAt` | `target` | remove the item the tap came from |
+| `replaceAt` | `target`, `from` | replace the item the tap came from with a copy of `from`, then blank `from` |
+| `loadAt` | `target`, `into` | copy the item the tap came from into `into` |
+| `set` | `target`, `value` | set `target` to the literal `value` |
+| `setAt` | `target`, `field`, `value` | set one `field` of the item the tap came from |
+| `clear` | `target` | blank the scalar fields of the object at `target` |
+
+"The item the tap came from" is the `each` index carried by the resolved frame's
+id, outermost first. Those ops are inert outside an `each`, as they are on an
+out-of-range index: a tap in a running app must never fail loudly.
+
+There is no expression language. A new capability is a new named op — a protocol
+decision, written down — never a script embedded in a document.
+
+### Derivations
+
+Values a document declares instead of storing, recomputed after every step.
+
+```json ir:doc
+{
+	"version": 0,
+	"root": {"type": "text", "id": "total", "content": {"$bind": "total"}},
+	"state": {"records": [{"amount": "12.50"}, {"amount": "3.25"}]},
+	"derived": [
+		{"key": "total", "op": "sum", "of": "records", "field": "amount"},
+		{"key": "count", "op": "count", "of": "records"}
+	]
+}
+```
+
+`derived` is an array, not an object, because these run in declaration order and
+object key order is not portable. `sum` totals in integer cents so every target
+prints the same string.
+
+## Resolved output
+
+`solve` returns a flat array of `{id, x, y, w, h, z, paint}` — absolute geometry,
+no tree. Frames produced by an `each` carry instance ids: `rows[0]/row.title`.
+That namespacing is reproduced by the emitters, which is what lets the fidelity
+gate diff the browser's own boxes against the solver's node by node.
+
+## What comes out
+
+One document, arbitrary output. `dist/<app>/` holds, for each app:
+
+- `index.html` — a standalone page, no runtime, no build step
+- `App.svelte` — the same document as a component
+- `app.ir.json` — the document itself, canonically written
+- `frames.json` — what the solver says the page must look like
+
+A new target is one class against the same seam. That is the claim the two
+existing backends exist to test.
+
+## Round trip
+
+`Parse` has an inverse. `Write` is canonical: field order is spelled out rather
+than left to reflection, values the parser would have defaulted are omitted, and
+writing an already-written document is a fixed point. The same document
+serialises byte-identically on all three targets.
+
+This is the load-bearing property of the whole system. A document that cannot go
+back to disk is a session, not a format.
+
+## Author-time edits
+
+The closed edit vocabulary — `Move`, `Resize`, `SetGap`, `SetPadding`, `Insert`,
+`Delete` — is how a canvas writes the document. `Move` covers reorder *and*
+reparent, because a drag is one gesture: *this node now sits in that slot of that
+container*.
+
+Nothing in the vocabulary sets a position, because there is no position to set.
+A drag can only mean a structural change. A refused edit is reported — "you
+cannot drop that there" is something a canvas has to be able to show — rather
+than being silently inert like a state op.
+
+## Validation
+
+The parser is total: any string in, exactly one result out — a document or a
+single `(path, reason)`. No partially-built document is ever reachable. The path
+is a JSON pointer in `$.root.children[2].sizing.width` form, which is what makes
+a generated document debuggable.
+
+Each block below is a document the parser must reject, at exactly the path named.
+
+Unknown node type:
+
+```json ir:reject $.root.type
+{"version": 0, "root": {"type": "blob", "id": "root"}}
+```
+
+Unknown direction:
+
+```json ir:reject $.root.dir
+{"version": 0, "root": {"type": "frame", "id": "root", "dir": "diagonal", "children": []}}
+```
+
+Duplicate id:
+
+```json ir:reject $.root.children[1].id
+{
+	"version": 0,
+	"root": {
+		"type": "frame",
+		"id": "root",
+		"dir": "column",
+		"children": [
+			{"type": "text", "id": "a", "content": "one"},
+			{"type": "text", "id": "a", "content": "two"}
+		]
+	}
+}
+```
+
+Unknown intent:
+
+```json ir:reject $.root.action.intent
+{"version": 0, "root": {"type": "button", "id": "go", "label": "Go", "action": {"intent": "launch"}}}
+```
+
+A parameter the op does not take:
+
+```json ir:reject $.root.action.colour
+{
+	"version": 0,
+	"root": {
+		"type": "button",
+		"id": "go",
+		"label": "Go",
+		"action": {"intent": "clear", "target": "draft", "colour": "red"}
+	}
+}
+```
+
+Negative size:
+
+```json ir:reject $.root.sizing.width
+{"version": 0, "root": {"type": "rect", "id": "root", "sizing": {"width": -1}}}
+```
+
+Unsupported version:
+
+```json ir:reject $.version
+{"version": 1, "root": {"type": "rect", "id": "root"}}
+```

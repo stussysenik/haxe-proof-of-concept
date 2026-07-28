@@ -37,10 +37,7 @@ class Emit {
 		// in its own right. The fidelity gate then asks the browser whether the
 		// *edited* document lays out the way the solver says it does, which is
 		// the only way to know a canvas can be trusted with the second edit.
-		final edited = drag(load("ledger"), "header.title");
-		sys.FileSystem.createDirectory('dist/$DRAGGED');
-		sys.io.File.saveContent('dist/$DRAGGED/app.ir.json', Write.write(edited));
-		write(DRAGGED, edited);
+		write(DRAGGED, drag(load("ledger"), "header.title"));
 	}
 
 	static final DRAGGED = "ledger-dragged";
@@ -60,8 +57,11 @@ class Emit {
 		sys.FileSystem.createDirectory(dir);
 		sys.io.File.saveContent('$dir/index.html', Html.emit(doc));
 		sys.io.File.saveContent('$dir/App.svelte', Svelte.emit(doc));
+		// The document ships beside its outputs: the format is the asset, and an
+		// app you cannot re-open is a screenshot of one.
+		sys.io.File.saveContent('$dir/app.ir.json', Write.write(doc));
 		sys.io.File.saveContent('$dir/frames.json', frames(doc));
-		Sys.println('$name → $dir/index.html, $dir/App.svelte, $dir/frames.json');
+		Sys.println('$name → $dir/index.html, $dir/App.svelte, $dir/app.ir.json, $dir/frames.json');
 	}
 
 	/**

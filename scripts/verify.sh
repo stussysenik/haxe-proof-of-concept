@@ -39,7 +39,7 @@ emit() {
 	rm -rf dist
 	haxe build/emit.hxml
 	for app in ledger ledger-editorial todo instagram ledger-dragged; do
-		for f in "dist/$app/index.html" "dist/$app/App.svelte"; do
+		for f in "dist/$app/index.html" "dist/$app/App.svelte" "dist/$app/app.ir.json"; do
 			[ -s "$f" ] || { echo "missing or empty: $f" >&2; exit 1; }
 		done
 	done
@@ -50,6 +50,14 @@ emit() {
 fidelity() {
 	echo "== $m: layout fidelity (browser vs solver) =="
 	node scripts/fidelity.mjs
+}
+
+# `dist/` is the site. This adds the way in and the spec, then refuses to pass
+# if anything it links to is missing. The spec's own examples are already run
+# through the parser by the suite, on all three targets.
+site() {
+	echo "== $m: publishable site =="
+	node scripts/site.mjs
 }
 
 case "$m" in
@@ -63,6 +71,13 @@ case "$m" in
 		smoke
 		emit
 		fidelity
+		;;
+	publish)
+		suite
+		smoke
+		emit
+		fidelity
+		site
 		;;
 	*)
 		echo "unknown milestone: $m" >&2

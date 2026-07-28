@@ -6,6 +6,7 @@ class TestMain {
 			new SmokeTest(),
 			new ir.ParseTest(),
 			new ir.WriteTest(),
+			new ir.SpecTest(),
 			new layout.ExpandTest(),
 			new layout.LayoutTest(),
 			new layout.LedgerLayoutTest(),

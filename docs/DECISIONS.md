@@ -216,3 +216,24 @@ architectural choice. Newest last.
   the only honest way to know a canvas can be trusted with the second edit. Its
   deltas are in the same font-driven family as the hand-authored apps, with no
   structural disagreement.
+- 2026-07-28 — **The spec is executable.** `docs/IR.md` is the published format,
+  and a spec that drifts from the parser is worse than no spec: it makes the
+  format look readable while quietly lying. So every JSON block in it is
+  extracted and run through the real parser by `tests/ir/SpecTest.hx`, on all
+  three targets — documents must parse, and the blocks tagged `ir:reject $.path`
+  must be rejected at exactly that path, which pins the error paths the doc
+  advertises as debuggable. An **untagged** JSON block fails the suite, so
+  nothing in the spec can be merely plausible.
+- 2026-07-28 — **Every app publishes its document.** `dist/<app>/` now carries
+  `app.ir.json` beside `index.html`, `App.svelte` and `frames.json` — the
+  canonical write of the same document the page was emitted from. The format is
+  the asset; an app you cannot re-open is a screenshot of one. This also removes
+  the special case where only `ledger-dragged` shipped its source.
+- 2026-07-28 — **`dist/` is the site.** Every app is a standalone page with no
+  runtime and no build step, so publishing is copying a directory.
+  `scripts/site.mjs` adds only what a directory of pages lacks — a way in and
+  the spec, rendered from the same `docs/IR.md` the suite checks — and then
+  gates it: every link the front door publishes must resolve on disk or
+  `verify.sh publish` exits 1. **Deferred with trigger:** no host, domain or
+  deploy step lives in this repo; the artefact is static and portable, so wire
+  one up when there is a URL to own, not before.
